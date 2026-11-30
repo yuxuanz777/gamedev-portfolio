@@ -66,11 +66,9 @@
             <span>{{ L(caseOf(id)!.hero.title, locale) }}</span>
             <span v-if="caseOf(id)!.hero.subtitle" class="ls-sub">{{ L(caseOf(id)!.hero.subtitle!, locale) }}</span>
           </span>
-          <span class="ls-meta">
-            <span>{{ L(caseOf(id)!.genre, locale) }}</span>
-            <span aria-hidden="true">／</span>
-            <span>{{ badgesLabel }} {{ earnedIn(id as WorldId) }}/{{ badgesOf(id as WorldId).length }}</span>
-          </span>
+          <!-- P13 §3: genre and badges on their own lines; the genre may be cut short, the badge count never. -->
+          <span class="ls-genre">{{ L(caseOf(id)!.genre, locale) }}</span>
+          <span class="ls-badges">{{ badgesLabel }} {{ earnedIn(id as WorldId) }}/{{ badgesOf(id as WorldId).length }}</span>
         </template>
       </button>
     </div>
@@ -324,7 +322,7 @@ defineExpose({ move, originOf, poke, focusSel: () => cards.get(props.sel)?.focus
   height: var(--card-h);
   padding: 10px 12px;
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto auto auto;
   color: var(--moon);
   border: 2px solid var(--lock);
   background: var(--slab);
@@ -338,9 +336,9 @@ defineExpose({ move, originOf, poke, focusSel: () => cards.get(props.sel)?.focus
 .ls-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 5s linear; }
 .ls-card:hover .ls-art img, .ls-card.is-active .ls-art img { transform: scale(1.14) translateX(-3%); }
 .ls-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(14, 17, 32, 0.97) 0, rgba(14, 17, 32, 0.9) 34%, rgba(14, 17, 32, 0.45) 64%, rgba(14, 17, 32, 0) 86%); }
-.ls-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ls-top { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ls-code { white-space: nowrap; padding: 0 6px; color: var(--cursor); background: rgba(14, 17, 32, 0.75); font-family: "Chakra Petch", "Noto Sans SC", sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ls-status { padding: 1px 8px; border: 2px solid currentColor; font-size: 0.75rem; font-weight: 700; line-height: 1.4; white-space: nowrap; background: rgba(14, 17, 32, 0.75); }
+.ls-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border: 2px solid currentColor; font-size: 0.7rem; font-weight: 700; line-height: 1.4; white-space: nowrap; background: rgba(14, 17, 32, 0.75); }
 .ls-status.is-new { color: var(--cursor); }
 .ls-status.is-visited { color: var(--haze); }
 .ls-status.is-cleared { color: var(--dusk); border-color: var(--cleared); background: var(--cleared); }
@@ -349,6 +347,10 @@ defineExpose({ move, originOf, poke, focusSel: () => cards.get(props.sel)?.focus
 .ls-name { grid-row: 3; display: flex; flex-direction: column; font-size: 1.05rem; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
 .ls-sub { margin-top: 2px; font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
 .ls-meta { grid-row: 4; display: flex; flex-wrap: wrap; gap: 0 4px; color: var(--haze); font-size: 0.78rem; }
+/* Title: at most two lines. Genre: one line, cut with an ellipsis. Badges: one line, always inside the card. */
+.ls-name > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ls-genre { grid-row: 4; min-width: 0; overflow: hidden; color: var(--haze); font-size: 0.78rem; white-space: nowrap; text-overflow: ellipsis; }
+.ls-badges { grid-row: 5; color: var(--haze); font-size: 0.78rem; white-space: nowrap; }
 .ls-card.is-active { border-color: var(--world, var(--cursor)); }
 .ls-card.is-scaffold { border-style: dashed; border-color: rgba(232, 232, 232, 0.5); background: #1c1c1c; }
 .ls-card.is-scaffold .ls-art { background: repeating-linear-gradient(-45deg, #d8443a 0 10px, #1c1c1c 10px 20px) top / 100% 6px no-repeat, linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 16px 16px; }
@@ -437,12 +439,17 @@ defineExpose({ move, originOf, poke, focusSel: () => cards.get(props.sel)?.focus
 @media (max-width: 767px) {
   .ls-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: 10px 2px 16px; gap: 14px; -webkit-mask-image: none !important; mask-image: none !important; }
   .ls-arrow { display: none; }
-  .ls-card { width: auto !important; height: 150px; padding: 0; grid-template-rows: 82px auto auto; }
+  .ls-card { width: auto !important; height: auto; min-height: 150px; padding: 0; grid-template-rows: 82px auto auto auto; align-content: start; }
+  /* The tag drops under the level code when the card is too narrow for both (no shrinking to unreadable). */
+  .ls-top { flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+  .ls-status { padding: 1px 5px; font-size: 0.75rem; }
   .ls-art { inset: 0 0 auto 0; height: 82px; }
   .ls-art::after { background: linear-gradient(to top, rgba(14, 17, 32, 0.6), rgba(14, 17, 32, 0) 60%); }
   .ls-top { grid-row: 1; align-self: start; padding: 8px 8px 0; }
   .ls-name { grid-row: 2; padding: 8px 10px 0; font-size: 0.98rem; text-shadow: none; }
   .ls-meta { grid-row: 3; padding: 2px 10px 10px; }
+  .ls-genre { grid-row: 3; padding: 2px 10px 0; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .ls-badges { grid-row: 4; padding: 0 10px 10px; }
   .ls-art .ls-vii { top: 4px; height: 74px; width: auto; }
   .ls-card.is-coop { grid-column: 1 / -1; height: 128px; padding: 10px; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: none; }
   .ls-card.is-coop .ls-name, .ls-card.is-coop .ls-meta { padding: 0; }

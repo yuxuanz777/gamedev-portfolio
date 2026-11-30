@@ -126,7 +126,7 @@
               <h3>{{ L(m.name, locale) }}</h3>
               <p class="mww-role">{{ L(m.role, locale) }}</p>
               <p>{{ L(m.play, locale) }}</p>
-              <p v-if="m.check" class="mww-check-line"><span class="mww-check">{{ L(world.labels.toCheck, locale) }}</span> {{ L(m.check, locale) }}</p>
+              <p v-if="DEV && m.check" class="mww-check-line"><span class="mww-check">{{ L(world.labels.toCheck, locale) }}</span> {{ L(m.check, locale) }}</p>
             </div>
           </li>
         </ul>
@@ -147,12 +147,12 @@
         <router-link class="mww-back mww-back--big" to="/games/magnetwin">← {{ L(world.back, locale) }}</router-link>
       </footer>
     </main>
-    <DebugOverlay v-if="debugOn" :locale="locale" :show-clear-all="false" />
+    <component :is="DebugOverlay" v-if="DebugOverlay && debugOn" :locale="locale" :show-clear-all="false" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { L } from '@/data/v3/caseStudies'
@@ -160,12 +160,17 @@ import { world, type BigImg } from '@/data/v3/magnetwinWorld'
 import { useProgress } from '@/v3/progress'
 import { useV3Fonts } from '@/v3/input'
 import MagnetField from '@/components/v3/magnetwin/MagnetField.vue'
-import DebugOverlay from '@/components/v3/DebugOverlay.vue'
 
 /** Magnetwin's world page: the same near-black, red-left / blue-right skin as the level page. */
 const { locale: siteLocale } = useI18n()
 const locale = computed(() => (siteLocale.value === 'zh' ? 'zh' : 'en') as 'en' | 'zh')
 const { fast, debugOn } = useProgress()
+/**
+ * The debug view exists only while developing (dev server and editor mode). In a build this is `null` and the
+ * component, its notes and its import are dropped from the bundle (P13b).
+ */
+const DebugOverlay = import.meta.env.DEV ? defineAsyncComponent(() => import('@/components/v3/DebugOverlay.vue')) : null
+const DEV = import.meta.env.DEV
 const router = useRouter()
 useV3Fonts()
 const titleEl = ref<HTMLElement | null>(null)
@@ -175,7 +180,7 @@ const openBig = (list?: BigImg[]) => { bigImgs.value = list ?? [] }
 const closeEl = ref<HTMLElement | null>(null)
 watch(bigImgs, async (v) => { if (v.length) { await nextTick(); closeEl.value?.focus() } })
 function onKey(event: KeyboardEvent) {
-  if (event.key === '`') {
+  if (import.meta.env.DEV && event.key === '`') {
     debugOn.value = !debugOn.value
     return
   }
@@ -213,9 +218,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .mww-bar { position: sticky; top: 0; z-index: 20; padding: 10px clamp(16px, 4vw, 48px); display: flex; align-items: center; gap: 18px; border-bottom: 1px solid rgba(242, 242, 242, 0.16); background: rgba(14, 14, 15, 0.88); backdrop-filter: blur(8px); }
 .mww-back { min-height: 44px; padding: 0 14px 0 8px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; border: 1px solid rgba(242, 242, 242, 0.22); font-weight: 600; }
 .mww-back:hover { border-color: var(--ink); }
-.mww-back kbd { padding: 0 6px; border: 1px solid currentColor; border-bottom-width: 3px; font-size: 0.75rem; }
+.mww-back kbd { padding: 0 6px; border: 1px solid currentColor; border-bottom-width: 3px; font-size: 0.8rem; }
 .mww-bar-title { color: var(--steel); font-size: 0.9rem; }
-.mww-main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) 96px; }
+.mww-main { position: relative; z-index: 1; max-width: min(92vw, 75rem); margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) 96px; }
 
 .mww-intro { padding-top: clamp(28px, 6vh, 64px); }
 .mww-kicker { color: var(--steel); font-size: 0.92rem; }
@@ -245,7 +250,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .mww-half { padding: 14px 16px; background: var(--plate); border: 1px solid rgba(242, 242, 242, 0.16); }
 .mww-half.is-pos { border-left: 4px solid var(--red); }
 .mww-half.is-neg { border-right: 4px solid var(--blue); text-align: right; }
-.mww-half h3 { margin: 0; font-family: "Noto Sans SC", sans-serif; font-size: 1.15rem; font-weight: 700; }
+.mww-half h3 { margin: 0; font-family: "Noto Sans SC", sans-serif; font-size: 1.3rem; font-weight: 700; }
 .mww-half.is-pos h3 { color: #ff8a80; }
 .mww-half.is-neg h3 { color: #8fb0ff; }
 .mww-half p { margin-top: 4px !important; }
@@ -258,7 +263,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .mww-castes { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 0; counter-reset: caste; }
 .mww-castes li { position: relative; padding: 12px 0 12px 44px; border-left: 2px solid rgba(242, 242, 242, 0.25); }
 .mww-castes li::before { counter-increment: caste; content: counter(caste); position: absolute; left: -15px; top: 12px; width: 28px; height: 28px; display: grid; place-items: center; color: #0e0e0f; background: var(--ink); font-weight: 800; font-size: 0.85rem; }
-.mww-castes h3 { margin: 0; font-family: "Noto Sans SC", sans-serif; font-size: 1.1rem; font-weight: 700; }
+.mww-castes h3 { margin: 0; font-family: "Noto Sans SC", sans-serif; font-size: 1.3rem; font-weight: 700; }
 .mww-castes p { color: #cfcfcf; font-size: 0.96rem; }
 
 .mww-bestiary { margin: 22px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -274,22 +279,22 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .mww-sil-lines { fill: none; stroke: #b04cff; stroke-width: 1.2; opacity: 0.8; }
 .mww-card-body { padding: 12px 14px 16px; display: grid; gap: 6px; align-content: start; font-size: 0.94rem; line-height: 1.55; }
 .mww-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.mww-tag { padding: 0 8px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--ink); }
+.mww-tag { padding: 0 8px; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--ink); }
 .mww-tag.is-done { color: #0e0e0f; background: var(--ink); }
 .mww-tag.is-planned { color: var(--ink); border-style: dashed; }
 .mww-family { color: var(--steel); font-size: 0.8rem; }
-.mww-card h3 { margin: 0; font-family: "Noto Sans SC", sans-serif; font-size: 1.1rem; font-weight: 700; }
+.mww-card h3 { margin: 0; font-family: "Noto Sans SC", sans-serif; font-size: 1.3rem; font-weight: 700; }
 .mww-role { color: var(--steel); font-size: 0.85rem; }
 .mww-card-art { position: relative; }
-.mww-ingame { position: absolute; right: 6px; top: 6px; z-index: 1; padding: 0 6px; color: #0e0e0f; background: rgba(242, 242, 242, 0.9); font-size: 0.72rem; font-weight: 700; }
+.mww-ingame { position: absolute; right: 6px; top: 6px; z-index: 1; padding: 0 6px; color: #0e0e0f; background: rgba(242, 242, 242, 0.9); font-size: 0.8rem; font-weight: 700; }
 .mww-open { position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .mww-open img { width: 100%; height: 100%; object-fit: contain; }
 .mww-open img.is-cover { object-fit: cover; }
 .mww-ingame.is-design { background: rgba(154, 154, 154, 0.9); }
 .mww-ingame.is-candidate { color: #fff; background: rgba(216, 68, 58, 0.9); }
-.mww-open-hint { position: absolute; left: 6px; bottom: 6px; padding: 0 6px; color: var(--ink); background: rgba(0, 0, 0, 0.7); font-size: 0.75rem; }
+.mww-open-hint { position: absolute; left: 6px; bottom: 6px; padding: 0 6px; color: var(--ink); background: rgba(0, 0, 0, 0.7); font-size: 0.8rem; }
 .mww-check-line { color: #e8d48a; font-size: 0.82rem; }
-.mww-check { padding: 0 5px; color: #0e0e0f; background: #e8d48a; font-size: 0.7rem; font-weight: 700; }
+.mww-check { padding: 0 5px; color: #0e0e0f; background: #e8d48a; font-size: 0.8rem; font-weight: 700; }
 .mww-figure--hero { position: relative; margin-top: 28px; max-width: 420px; background: radial-gradient(ellipse at 50% 55%, #222226, #0b0b0c 75%); }
 .mww-open--hero { display: block; height: auto; aspect-ratio: 600 / 876; }
 .mww-figure .mww-face { position: absolute; height: auto; right: -14px; top: 18px; width: 120px; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--ink); box-shadow: -3px 0 0 var(--red), 3px 0 0 var(--blue); }

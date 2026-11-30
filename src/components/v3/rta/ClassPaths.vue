@@ -70,7 +70,7 @@ const current = computed(() => classPaths.paths[active.value])
 .cp-card:focus-visible img,
 .cp-card.is-on img { filter: none; }
 .cp-card.is-on { border-color: var(--accent); }
-.cp-card-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 2px; color: var(--text); background: rgba(0, 0, 0, 0.7); font-size: 0.72rem; line-height: 1.3; }
+.cp-card-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 2px; color: var(--text); background: rgba(0, 0, 0, 0.7); font-size: 0.8rem; line-height: 1.3; }
 .cp-detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
 .cp-poster { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .cp-copy { padding: 18px 20px; }

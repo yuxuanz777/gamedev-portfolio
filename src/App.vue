@@ -51,10 +51,11 @@ watch(() => route.path, (to, from) => {
 
 html {
   min-width: 320px;
-  font-size: 106.25%;
+  /* P13 §2: type grows with the screen (≈ 18 px at 1440, 20.5 at 1920, 22 at 2560). */
+  font-size: clamp(16px, calc(0.55vw + 10px), 22px);
 
-  @media (min-width: 1680px) { font-size: 112.5%; }
-  @media (min-width: 2200px) { font-size: 118.75%; }
+  /* The lobby zooms as one game screen (V3Lobby measureFit), so its rem stays at the design size. */
+  &.lobby-scaled { font-size: 18px; }
   background: @bodyBgColor;
   scroll-behavior: smooth;
 }

@@ -80,7 +80,7 @@
                     <p>
                       <span class="cpd-tip-key">{{ L(panel.proficiency, locale) }}</span>
                       <span :class="`q-${g.level}`">{{ L(panel.quality[g.level], locale) }}</span>
-                      <span v-if="g.check" class="cpd-check">{{ L(panel.toCheck, locale) }}</span>
+                      <span v-if="DEV && g.check" class="cpd-check">{{ L(panel.toCheck, locale) }}</span>
                     </p>
                     <p v-if="g.used.length">
                       <span class="cpd-tip-key">{{ L(panel.usedIn, locale) }}</span>
@@ -159,7 +159,6 @@
                       </li>
                     </ul>
                     <p v-else class="cpd-fill">{{ L(panel.talentEmpty, locale) }}</p>
-                    <p class="cpd-draft">{{ L(draft, locale) }}</p>
                   </div>
                 </div>
                 <h3 class="cpd-sub">{{ L(panel.langTitle, locale) }}</h3>
@@ -272,7 +271,8 @@ const invite = ref(props.startInvite)
 const facing = ref(0)
 const flashRow = ref('')
 const bodyEl = ref<HTMLElement | null>(null)
-const draft = { en: 'Which level trained which skill is my reading; to confirm.', zh: '技能和关卡的对应是我推的，待确认。' }
+/** Review marks ("to check") show only while developing (P13b). */
+const DEV = import.meta.env.DEV
 /** Turning right walks through front → right → back → left. */
 const facingFiles = ['/img/brand/seven/seven-front.png', '/img/brand/seven/seven-right.png', '/img/brand/seven/seven-back.png', '/img/brand/seven/seven-left.png']
 const facings = [{ en: 'Front', zh: '正面' }, { en: 'Right', zh: '右侧' }, { en: 'Back', zh: '背面' }, { en: 'Left', zh: '左侧' }]
@@ -292,7 +292,8 @@ const repGroups = computed(() => [
 const scale = ref(1)
 function fit() {
   if (window.innerWidth < 768) scale.value = 1
-  else scale.value = Math.min(1, (window.innerWidth - 32) / 860, (window.innerHeight - 32) / 640)
+  // P13 §2: designed for a 1920-wide screen, grows with wider ones (2560 → about 1150 × 850); shrinks only to fit.
+  else scale.value = Math.min(Math.max(1, window.innerWidth / 1920), (window.innerWidth - 32) / 860, (window.innerHeight - 32) / 640)
 }
 
 const cardEl = ref<HTMLElement | null>(null)
@@ -359,7 +360,7 @@ defineExpose({ setGear: (id: string) => { gear.value = id }, setTab })
 .cpd-card span span { display: block; color: #9ca2c2; font-size: 0.8rem; }
 .cpd-avatar-sm { width: 40px; height: 40px; border: 2px solid #f4cb52; background: #2b2f44; image-rendering: pixelated; object-fit: cover; }
 
-/* The window: fixed 860 × 640, a carved double frame, gem in the title bar. */
+/* The window: 860 × 640 at 1920 wide (zoomed by --k), a carved double frame, gem in the title bar. */
 .cpd-fit { width: calc(860px * var(--k)); height: calc(640px * var(--k)); }
 .cpd-sheet {
   position: relative;
@@ -381,7 +382,7 @@ defineExpose({ setGear: (id: string) => { gear.value = id }, setTab })
 .cpd-bar h2 { margin: 0; flex: 1; color: #f4cb52; font-size: 1.05rem; text-shadow: 1px 1px 0 #000; }
 .cpd-x { width: 36px; height: 36px; color: #efe8d8; border: 2px solid #8a7448; background: #6a221c; font: inherit; font-size: 1.2rem; cursor: pointer; }
 .cpd-x--sm { width: 30px; height: 30px; font-size: 1rem; }
-.cpd-frame { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 128px; }
+.cpd-frame { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 148px; }
 .cpd-body { min-height: 0; padding: 16px 16px 20px; overflow-y: auto; overflow-x: hidden; perspective: 900px; scrollbar-width: thin; scrollbar-color: #e2bd72 #1a1d2a; }
 /* Pixel scrollbar: a square gold thumb in a dark slot. */
 .cpd-body::-webkit-scrollbar { width: 14px; }

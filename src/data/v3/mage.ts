@@ -72,8 +72,7 @@ export const mage = {
       name: { en: 'Build-crafting', zh: '构筑系统' },
       what: { en: 'Spells, items and wagers that combine into ever stranger setups and let profits snowball, along three archetypes.', zh: '法术、道具、赌约自由拼出越来越离谱的组合，让交易利润滚雪球，分三个流派。' },
       why: { en: 'In open-ended management games, money stops being a challenge late on. Builds keep things changing.', zh: '开放式经营后期“钱多了就没难度”。用构筑提供持续的变化和更大的挑战。' },
-      status: { en: 'Designed, to be built.', zh: '设计完成，待实现。' },
-      pending: true
+      status: { en: 'Designed, to be built.', zh: '设计完成，待实现。' }
     },
     {
       id: 'tuition',

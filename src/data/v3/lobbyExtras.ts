@@ -48,7 +48,7 @@ export const ui = {
   enter: { en: 'Enter', zh: '进入' },
   building: { en: 'Under construction', zh: '建造中' },
   controls: { en: 'Arrow keys or click a stop to walk · Enter to go in', zh: '方向键或点节点走过去 · Enter 进入' },
-  draft: { en: '[Draft]', zh: '【草稿】' },
+  draft: import.meta.env.DEV ? { en: '[Draft]', zh: '【草稿】' } : { en: '', zh: '' },
   close: { en: 'Close', zh: '关闭' },
   raidCard: { en: 'Raid briefing', zh: '副本说明' },
   questDetail: { en: 'Quest details', zh: '任务详情' },
@@ -158,12 +158,11 @@ export const panel = {
     en: 'USC computer science master’s student focused on game development, with a background in game design, software engineering and AI research.',
     zh: '南加州大学计算机科学硕士研究生，专注游戏开发，具备游戏设计、软件工程和 AI 研究背景。'
   },
-  avatarNote: { en: 'Placeholder avatar', zh: '占位头像' },
   equipTitle: { en: 'Equipment (tools)', zh: '装备栏（工具）' },
   proficiency: { en: 'Proficiency', zh: '熟练度' },
-  toCheck: { en: 'to check', zh: '待你核' },
+  toCheck: import.meta.env.DEV ? { en: 'to check', zh: '待你核' } : { en: '', zh: '' },
   usedIn: { en: 'Dropped in', zh: '掉落于' },
-  toFill: { en: 'to fill', zh: '待你填' },
+  toFill: import.meta.env.DEV ? { en: 'to fill', zh: '待你填' } : { en: '', zh: '' },
   /**
    * Quality colour by proficiency: mastered = orange, proficient = purple, familiar = blue. Seven never stated levels,
    * so each is a reading of the résumé and the projects and carries check: true until confirmed.
@@ -174,20 +173,20 @@ export const panel = {
     familiar: { en: 'Familiar', zh: '会用' }
   },
   gear: [
-    { id: 'ue5', name: 'Unreal Engine 5', glyph: 'UE', level: 'mastered', used: ['rta', 'magnetwin'], note: { en: 'Two ARPG prototypes: one hand-built in Blueprints, one in C++ driven by assets. Plus two USC Games team projects.', zh: '两个ARPG原型：一个全蓝图手搓，一个 C++ 加资产驱动。两个USC Games的团队项目。' }, check: true },
-    { id: 'unity', name: 'Unity', glyph: 'U', level: 'proficient', used: ['shimmer', 'steam'], note: { en: 'Two game jam games, taken all the way to delivery.', zh: '两个 GameJam 游戏的完整流程交付。' }, check: true },
-    { id: 'cpp', name: 'C / C++', glyph: 'C++', level: 'proficient', used: ['magnetwin'], note: { en: 'Gameplay programming in UE5, and a C++ engine built for the engine-optimization course.', zh: 'UE5 里的玩法编程，以及引擎优化课的C++引擎开发。' }, check: true },
-    { id: 'cs', name: 'C#', glyph: 'C#', level: 'proficient', used: ['shimmer', 'steam'], note: { en: 'Gameplay for the Unity projects, plus dev tools that designers can edit with ease.', zh: 'Unity 项目的玩法开发，以及创作便于设计者编辑的开发工具。' }, check: true },
-    { id: 'py', name: 'Python', glyph: 'Py', level: 'proficient', used: [], note: { en: 'AI MRI reconstruction research with Northwestern University’s radiology lab: I built the deep-learning code, and the work was published.', zh: '与西北大学放射实验室合作的AI MRI 重建研究，构建深度学习代码，工作产出论文发表。' }, check: true },
-    { id: 'blender', name: 'Blender', glyph: 'Bl', level: 'familiar', used: [], note: { en: 'Rigging and simple animations for my solo games, and AI-assisted pipeline experiments (Claude, Codex, Tripo3D).', zh: '用Blender为我的个人游戏制作骨骼绑定和简单动作，并探索AI接入的管线优化（ClaudeCodex、Tripo3D）。' }, check: true },
-    { id: 'git', name: 'Git / P4V / SVN', glyph: 'Git', level: 'proficient', used: [], note: { en: 'Version control with Git, P4V and SVN across several projects.', zh: '多个项目均使用Git/P4V/SVN进行版本管理。' }, check: true },
-    { id: 'codex', name: 'Claude / Codex', glyph: 'AI', level: 'proficient', used: ['magnetwin'], note: { en: 'Deep dives into wiring AI agents into the full pipeline: documents drive several AI sessions through scheduling, building and testing, and everything has to be human-readable, editable and signed off by hand.', zh: '深入探索AI Agent的全流程管线接入和优化，文档驱动多个 AI 会话排期、执行、测试，要求人类可读、可编辑并通过人工验收。' }, check: true },
-    { id: 'vs', name: 'Visual Studio / VS Code / JetBrain Rider', glyph: 'VS', level: 'proficient', used: ['magnetwin'], note: { en: 'My everyday IDEs for writing code.', zh: '熟练使用代码开发的IDE。' }, check: true },
-    { id: 'gcp', name: 'Google Cloud Platform', glyph: 'GC', level: 'familiar', used: [], note: { en: 'Google’s tools for keeping team documents organized and in sync.', zh: '使用Google平台的各种工具进行团队文档管理、同步。' }, check: true },
+    { id: 'ue5', name: 'Unreal Engine 5', glyph: 'UE', level: 'mastered', used: ['rta', 'magnetwin'], note: { en: 'Two ARPG prototypes: one hand-built in Blueprints, one in C++ driven by assets. Plus two USC Games team projects.', zh: '两个ARPG原型：一个全蓝图手搓，一个 C++ 加资产驱动。两个USC Games的团队项目。' } },
+    { id: 'unity', name: 'Unity', glyph: 'U', level: 'proficient', used: ['shimmer', 'steam'], note: { en: 'Two game jam games, taken all the way to delivery.', zh: '两个 GameJam 游戏的完整流程交付。' } },
+    { id: 'cpp', name: 'C / C++', glyph: 'C++', level: 'proficient', used: ['magnetwin'], note: { en: 'Gameplay programming in UE5, and a C++ engine built for the engine-optimization course.', zh: 'UE5 里的玩法编程，以及引擎优化课的C++引擎开发。' } },
+    { id: 'cs', name: 'C#', glyph: 'C#', level: 'proficient', used: ['shimmer', 'steam'], note: { en: 'Gameplay for the Unity projects, plus dev tools that designers can edit with ease.', zh: 'Unity 项目的玩法开发，以及创作便于设计者编辑的开发工具。' } },
+    { id: 'py', name: 'Python', glyph: 'Py', level: 'proficient', used: [], note: { en: 'AI MRI reconstruction research with Northwestern University’s radiology lab: I built the deep-learning code, and the work was published.', zh: '与西北大学放射实验室合作的AI MRI 重建研究，构建深度学习代码，工作产出论文发表。' } },
+    { id: 'blender', name: 'Blender', glyph: 'Bl', level: 'familiar', used: [], note: { en: 'Rigging and simple animations for my solo games, and AI-assisted pipeline experiments (Claude, Codex, Tripo3D).', zh: '用Blender为我的个人游戏制作骨骼绑定和简单动作，并探索AI接入的管线优化（ClaudeCodex、Tripo3D）。' } },
+    { id: 'git', name: 'Git / P4V / SVN', glyph: 'Git', level: 'proficient', used: [], note: { en: 'Version control with Git, P4V and SVN across several projects.', zh: '多个项目均使用Git/P4V/SVN进行版本管理。' } },
+    { id: 'codex', name: 'Claude / Codex', glyph: 'AI', level: 'proficient', used: ['magnetwin'], note: { en: 'Deep dives into wiring AI agents into the full pipeline: documents drive several AI sessions through scheduling, building and testing, and everything has to be human-readable, editable and signed off by hand.', zh: '深入探索AI Agent的全流程管线接入和优化，文档驱动多个 AI 会话排期、执行、测试，要求人类可读、可编辑并通过人工验收。' } },
+    { id: 'vs', name: 'Visual Studio / VS Code / JetBrain Rider', glyph: 'VS', level: 'proficient', used: ['magnetwin'], note: { en: 'My everyday IDEs for writing code.', zh: '熟练使用代码开发的IDE。' } },
+    { id: 'gcp', name: 'Google Cloud Platform', glyph: 'GC', level: 'familiar', used: [], note: { en: 'Google’s tools for keeping team documents organized and in sync.', zh: '使用Google平台的各种工具进行团队文档管理、同步。' } },
     // From the old résumé page's "Game Development" group (resume.gamedev).
-    { id: 'bp', name: 'Blueprint', glyph: 'BP', level: 'mastered', used: ['rta'], note: { en: 'Return to Azeroth is hand-built in Blueprints end to end. The USC Games projects were prototyped in Blueprints, then moved to C++.', zh: '《重返艾泽拉斯》全程蓝图手搓。USC Games的项目均为蓝图搭建原型，再转C++开发。' }, check: true },
-    { id: 'cg', name: 'Computer Graphics', glyph: 'CG', level: 'familiar', used: [], note: { en: 'Graphics optimizations in the engine course, such as render culling and a particle system.', zh: '引擎课做过计算机图形相关优化，如渲染剔除和粒子系统。' }, check: true },
-    { id: 'maya', name: 'Autodesk Maya', glyph: 'Ma', level: 'familiar', used: [], note: { en: 'Used for level building in the engine course.', zh: '引擎课在做关卡搭建时用过。' }, check: true }
+    { id: 'bp', name: 'Blueprint', glyph: 'BP', level: 'mastered', used: ['rta'], note: { en: 'Return to Azeroth is hand-built in Blueprints end to end. The USC Games projects were prototyped in Blueprints, then moved to C++.', zh: '《重返艾泽拉斯》全程蓝图手搓。USC Games的项目均为蓝图搭建原型，再转C++开发。' } },
+    { id: 'cg', name: 'Computer Graphics', glyph: 'CG', level: 'familiar', used: [], note: { en: 'Graphics optimizations in the engine course, such as render culling and a particle system.', zh: '引擎课做过计算机图形相关优化，如渲染剔除和粒子系统。' } },
+    { id: 'maya', name: 'Autodesk Maya', glyph: 'Ma', level: 'familiar', used: [], note: { en: 'Used for level building in the engine course.', zh: '引擎课在做关卡搭建时用过。' } }
   ] as { id: string; name: string; glyph: string; level: 'mastered' | 'proficient' | 'familiar'; used: string[]; note: Localized; check?: boolean }[],
   repLevels: [
     { en: 'Neutral', zh: '中立' }, { en: 'Friendly', zh: '友善' }, { en: 'Honored', zh: '尊敬' }, { en: 'Revered', zh: '崇敬' }, { en: 'Exalted', zh: '崇拜' }
@@ -280,7 +279,7 @@ export const panel = {
   /** Old résumé page: resume.beyond / beyondBody. */
   interestsTitle: { en: 'Interests', zh: '兴趣' },
   interests: { en: 'I love all kinds of games, literature, film and distance running. In college I published a short story and finished a half marathon.', zh: '热爱各种游戏、文学、电影和长跑，本科期间发表过短篇小说，完成过半程马拉松。' },
-  talentEmpty: { en: 'Not on the map yet (to fill)', zh: '地图上还没有（待你补）' },
+  talentEmpty: { en: 'No level on the map for this one', zh: '地图上没有对应的关卡' },
   levelNames: {
     nsh: { en: 'EX-1 Justice Online', zh: 'EX-1 逆水寒' },
     rta: { en: '1-1 Return to Azeroth', zh: '1-1 重返艾泽拉斯' },

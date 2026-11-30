@@ -238,7 +238,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 }
 .mt-name { min-width: 0; display: grid; gap: 2px; }
 .mt-title { font-weight: 700; line-height: 1.25; }
-.mt-tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.74rem; line-height: 1.5; }
+.mt-tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.8rem; line-height: 1.5; }
 .mt-genre { padding: 0 5px; color: var(--muted); background: rgba(0, 0, 0, 0.35); }
 .mt-event { padding: 0 5px; font-weight: 700; }
 .mt-event--sale { color: #0e1a26; background: #a4d007; }
@@ -246,7 +246,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 .mt-owned { padding: 0 5px; color: #a4d007; border: 1px solid currentColor; }
 .mt-spark { width: 96px; height: 28px; color: var(--accent); overflow: visible; }
 .mt-price { display: grid; justify-items: end; font-variant-numeric: tabular-nums; line-height: 1.25; }
-.mt-delta { font-size: 0.75rem; }
+.mt-delta { font-size: 0.8rem; }
 .mt-delta.is-up { color: #a4d007; }
 .mt-delta.is-down { color: #e0684f; }
 .mt-trade { min-width: 76px; }

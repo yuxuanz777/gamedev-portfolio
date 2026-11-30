@@ -58,7 +58,7 @@
               <span class="mw-num">{{ step.num }}</span>
               <h3>{{ L(step.title, locale) }}</h3>
               <span v-if="step.outcome" class="mw-outcome" :class="`is-${step.outcome}`">{{ L(mw.outcomeLabel[step.outcome], locale) }}</span>
-              <span v-if="step.check" class="mw-check">{{ L(mw.labels.toCheck, locale) }}</span>
+              <span v-if="DEV && step.check" class="mw-check">{{ L(mw.labels.toCheck, locale) }}</span>
             </header>
             <dl class="mw-facts">
               <div v-if="step.problem">
@@ -69,7 +69,7 @@
                 <dt>{{ L(step.problem ? mw.labels.tried : mw.labels.nowTried, locale) }}</dt>
                 <dd>{{ L(step.tried, locale) }}</dd>
               </div>
-              <div v-if="step.result || step.fill">
+              <div v-if="step.result || (DEV && step.fill)">
                 <dt>{{ L(mw.labels.result, locale) }}</dt>
                 <dd v-if="step.result">{{ L(step.result, locale) }}</dd>
                 <dd v-else class="mw-fill">{{ L(mw.labels.toFill, locale) }}</dd>
@@ -119,9 +119,9 @@
       </h2>
       <p class="mw-lead">{{ L(mw.wallLead, locale) }}</p>
       <ul class="mw-wall-list">
-        <li v-for="(item, index) in mw.wall" :key="index" class="mw-brick" tabindex="0" :style="brickStyle(index)">
+        <li v-for="(item, index) in wall" :key="index" class="mw-brick" tabindex="0" :style="brickStyle(index)">
           <span>{{ L(item.text, locale) }}</span>
-          <span v-if="item.check" class="mw-check">{{ L(mw.labels.toCheck, locale) }}</span>
+          <span v-if="DEV && item.check" class="mw-check">{{ L(mw.labels.toCheck, locale) }}</span>
         </li>
       </ul>
     </section>
@@ -189,7 +189,7 @@
       </h2>
       <p>
         <span>{{ L(mw.nowText, locale) }}</span>
-        <span v-if="mw.nowCheck" class="mw-check">{{ L(mw.labels.toCheck, locale) }}</span>
+        <span v-if="DEV && mw.nowCheck" class="mw-check">{{ L(mw.labels.toCheck, locale) }}</span>
       </p>
     </section>
 
@@ -245,6 +245,9 @@ const emit = defineEmits<{ read: [section: string] }>()
 
 const toyParams = computed(() => props.study.toy!.params as MagnetToyParams)
 const aiTag = { en: 'AI-assisted workflow', zh: 'AI 协作工作流' }
+/** Review marks ("to check" / "to fill") only while developing; hidden wall items never (P13b). */
+const DEV = import.meta.env.DEV
+const wall = mw.wall.filter((item) => !item.hidden)
 
 /* Clip tabs (04: two clips, 07: four). Arrow keys move between tabs, as a tablist should. */
 const picked = reactive<Record<string, number>>({})
@@ -303,7 +306,7 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
   --poster: "Big Shoulders Display", "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif;
   position: relative;
   z-index: 1;
-  max-width: 1240px;
+  max-width: min(92vw, 75rem);
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 48px);
   color: var(--ink);
@@ -329,7 +332,7 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
   color: #0e0e0f;
   background: #e8d48a;
   font-family: "Chakra Petch", "Noto Sans SC", sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.6;
   vertical-align: 0.15em;
@@ -450,7 +453,7 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
 .mw-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .mw-num { font-family: "Big Shoulders Display", sans-serif; font-size: 2.4rem; font-weight: 900; line-height: 1; }
 /* Beats the level page's display-face heading rule: small Chinese titles need the plain sans. */
-.mw article.mw-card h3 { flex: 1 1 12rem; margin: 0; font-family: "Noto Sans SC", "Chakra Petch", sans-serif; font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+.mw article.mw-card h3 { flex: 1 1 12rem; margin: 0; font-family: "Noto Sans SC", "Chakra Petch", sans-serif; font-size: 1.3rem; font-weight: 700; line-height: 1.4; }
 .mw-outcome { padding: 1px 8px; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--ink); white-space: nowrap; }
 .mw-outcome.is-kept { color: #0e0e0f; background: var(--ink); }
 .mw-outcome.is-changed { color: var(--ink); }
@@ -497,7 +500,7 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
 .mw-making-list { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; }
 .mw-making-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; }
 .mw-icon { width: 30px; height: 30px; fill: none; stroke: var(--ink); stroke-width: 1.6; }
-.mw .mw-making-list li h3 { margin: 0; font-family: "Noto Sans SC", "Chakra Petch", sans-serif; font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
+.mw .mw-making-list li h3 { margin: 0; font-family: "Noto Sans SC", "Chakra Petch", sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
 .mw-making-list p { margin-top: 6px !important; color: #cfcfcf; font-size: 0.96rem; line-height: 1.7; }
 
 .mw-worldbtn { margin-top: 20px; }
@@ -571,7 +574,7 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
 .mw-log-dur { margin-right: auto; color: var(--steel); font-family: "Chakra Petch", sans-serif; font-variant-numeric: tabular-nums; }
 .mw-log-btn { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; border: 1px solid rgba(242, 242, 242, 0.3); font-size: 0.85rem; }
 .mw-log-btn:hover { border-color: var(--ink); }
-.mw-plat { width: 18px; height: 18px; display: inline-grid; place-items: center; color: #0e0e0f; background: var(--ink); font-size: 0.72rem; font-weight: 900; }
+.mw-plat { width: 18px; height: 18px; display: inline-grid; place-items: center; color: #0e0e0f; background: var(--ink); font-size: 0.8rem; font-weight: 900; }
 
 .mw-now p { max-width: 44rem; margin-top: 16px !important; font-size: 1.1rem; line-height: 1.75; }
 .mw-devlogs ul { margin: 16px 0 0; padding-left: 1.2em; }

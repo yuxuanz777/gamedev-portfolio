@@ -261,7 +261,7 @@ function onKeyUp(event: KeyboardEvent) {
   border: 2px solid var(--line);
   color: var(--muted);
   font-family: "Chakra Petch", sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -304,7 +304,7 @@ function onKeyUp(event: KeyboardEvent) {
 }
 .ct-head--enemy { background: #ffb19f; }
 
-.ct-legend { margin-top: 4px; display: grid; color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+.ct-legend { margin-top: 4px; display: grid; color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
 .ct-legend > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; }
 .ct-legend-rec { grid-column: 3 / span 3; }
 .ct-legend-cancel { grid-column: 4; grid-row: 2; color: #9db6ff; }
@@ -312,7 +312,7 @@ function onKeyUp(event: KeyboardEvent) {
 
 /* Narrow screens: the legend stops tracking segment widths and becomes a wrapping key with swatches. */
 @media (max-width: 620px) {
-  .ct-legend { display: flex !important; flex-wrap: wrap; gap: 2px 12px; font-size: 0.78rem; }
+  .ct-legend { display: flex !important; flex-wrap: wrap; gap: 2px 12px; font-size: 0.8rem; }
   .ct-legend > span:empty { display: none; }
   .ct-key { display: inline-flex; align-items: center; gap: 4px; }
   .ct-key::before { content: ""; width: 10px; height: 10px; flex: none; }

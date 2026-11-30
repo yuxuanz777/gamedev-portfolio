@@ -146,7 +146,7 @@
         <h4>{{ L(abbey.teachLabel, locale) }}</h4>
         <p>
           <span>{{ L(here.teach, locale) }}</span>
-          <span v-if="here.check" class="am-check">{{ checkLabel }}</span>
+          <span v-if="DEV && here.check" class="am-check">{{ checkLabel }}</span>
         </p>
         <template v-if="here.branch">
           <h4>{{ L(abbey.branchLabel, locale) }}</h4>
@@ -203,6 +203,8 @@ import { playEvent } from '@/audio/sfx'
 import LoopVideo from '@/components/v3/LoopVideo.vue'
 
 const props = defineProps<{ locale: 'en' | 'zh'; still: boolean; checkLabel: string }>()
+/** Review marks only while developing (P13b). */
+const DEV = import.meta.env.DEV
 const emit = defineEmits<{ completed: [] }>()
 
 const nodes = abbey.nodes
@@ -471,7 +473,7 @@ defineExpose({ go })
 .am { margin-top: 40px; }
 .am h2 { margin: 0; font-size: 1.9rem; line-height: 1.2; }
 .am p { margin: 0; }
-.am-check { display: inline-block; margin-left: 8px; padding: 0 6px; color: #131a2e; background: #e8d48a; font-size: 0.72rem; font-weight: 700; line-height: 1.6; white-space: nowrap; vertical-align: 0.1em; }
+.am-check { display: inline-block; margin-left: 8px; padding: 0 6px; color: #131a2e; background: #e8d48a; font-size: 0.8rem; font-weight: 700; line-height: 1.6; white-space: nowrap; vertical-align: 0.1em; }
 .am-lead { max-width: 46rem; margin-top: 10px !important; }
 
 /* The cross-section gets the full width; the stop's panel sits under it (reading left, reward right). */
@@ -505,7 +507,7 @@ defineExpose({ go })
   border: 2px solid #3d2914;
   background: #c9a46a;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;

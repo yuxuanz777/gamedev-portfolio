@@ -1,5 +1,5 @@
 <template>
-  <div class="lb" :lang="locale === 'zh' ? 'zh-CN' : 'en'">
+  <div class="lb" :class="{ 'is-scaled': fit }" :style="fitStyle" :lang="locale === 'zh' ? 'zh-CN' : 'en'">
     <!-- Fixed sky: always fills the viewport; two star layers drift for parallax. -->
     <WorldBackdrop :world="activeId" :still="fast || reducedMotion" />
 
@@ -115,7 +115,7 @@
               <button type="button" role="switch" class="lb-switch-btn" :aria-checked="soundEnabled" @click="setSoundEnabled(!soundEnabled)">
                 {{ t.sound }} <span class="lb-switch" aria-hidden="true"></span>
               </button>
-              <button type="button" role="switch" class="lb-switch-btn" :aria-checked="debugOn" @click="debugOn = !debugOn">
+              <button v-if="DEV" type="button" role="switch" class="lb-switch-btn" :aria-checked="debugOn" @click="debugOn = !debugOn">
                 {{ t.debug }} <kbd>`</kbd> <span class="lb-switch" aria-hidden="true"></span>
               </button>
               <div v-if="confirmReset" class="lb-confirm">
@@ -248,7 +248,7 @@
           <kbd>Enter</kbd> {{ t.controlsEnter }}
           <kbd>M</kbd> {{ L(lc.map, locale) }}
           <kbd>C</kbd> {{ t.profileMore }}
-          <kbd>`</kbd> {{ t.controlsDebug }}
+          <template v-if="DEV"><kbd>`</kbd> {{ t.controlsDebug }}</template>
         </template>
       </p>
 
@@ -303,13 +303,13 @@
       {{ L(lc.coopFound, locale) }}
     </p>
 
-    <DebugOverlay v-if="debugOn" :locale="locale" @clear-all="clearAll" />
+    <component :is="DebugOverlay" v-if="DebugOverlay && debugOn" :locale="locale" @clear-all="clearAll" />
 
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useSound } from '@/audio/sfx'
@@ -325,7 +325,6 @@ import { useGamepad, useIdle, useV3Fonts } from '@/v3/input'
 import WorldBackdrop from '@/components/v3/WorldBackdrop.vue'
 import ViiStage from '@/components/v3/ViiStage.vue'
 import PixelBadge from '@/components/v3/PixelBadge.vue'
-import DebugOverlay from '@/components/v3/DebugOverlay.vue'
 import LobbyRoute from '@/components/v3/LobbyRoute.vue'
 import LevelStrip from '@/components/v3/LevelStrip.vue'
 import LobbyMinimap from '@/components/v3/LobbyMinimap.vue'
@@ -336,6 +335,37 @@ import { playEvent } from '@/audio/sfx'
 const ROUTE_LAYOUT = false
 
 const route = useRoute()
+
+/**
+ * P13 §1: the lobby is a game screen. It is laid out on a fixed logical box (1600 × 900 px, so a 1920 × 1080 screen
+ * shows it at zoom 1.2) and zoomed to fit: zoom = min(width / 1600, height / 900), never below 0.9 so body text stays
+ * ≥ 14 px and buttons ≥ 40 px. The logical box takes the rest of the screen, so a wider or taller screen gets more
+ * room, not black bars. Narrow (≤ 1100 wide) or short (< 700 high) windows keep the fluid phone / narrow layout.
+ * CSS zoom (not transform) re-lays out text at the final size, so it stays sharp and clicks land where they look.
+ */
+const LOGICAL_W = 1600
+const LOGICAL_H = 900
+const MIN_ZOOM = 0.9
+const fit = ref<{ z: number; w: number; h: number } | null>(null)
+function measureFit() {
+  const w = window.innerWidth
+  const h = window.innerHeight
+  if (w <= 1100 || h < 700) {
+    fit.value = null
+    return
+  }
+  const z = Math.max(MIN_ZOOM, Math.min(w / LOGICAL_W, h / LOGICAL_H))
+  fit.value = { z, w: w / z, h: h / z }
+}
+measureFit()
+const fitStyle = computed(() => (fit.value ? { '--z': String(fit.value.z), '--lw': `${fit.value.w}px`, '--lh': `${fit.value.h}px` } : {}))
+// rem inside the zoomed lobby must not follow the site's screen-size root font (that would scale twice).
+watch(fit, (v) => document.documentElement.classList.toggle('lobby-scaled', Boolean(v)), { immediate: true })
+onMounted(() => window.addEventListener('resize', measureFit))
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', measureFit)
+  document.documentElement.classList.remove('lobby-scaled')
+})
 const router = useRouter()
 const { locale: siteLocale, toggleLocale } = useI18n()
 const { soundEnabled, setSoundEnabled, playSfx } = useSound()
@@ -345,6 +375,12 @@ const locale = computed(() => (siteLocale.value === 'zh' ? 'zh' : 'en') as 'en' 
 const p = computed(() => profile[locale.value])
 const t = computed(() => ui[locale.value])
 const { state, fast, reducedMotion, allCleared, earned, visit, revealSecret, unlockCoop, reset, clearAll, snapshotBadges, takeNewBadges, session, debugOn } = useProgress()
+/**
+ * The debug view exists only while developing (dev server and editor mode). In a build this is `null` and the
+ * component, its notes and its import are dropped from the bundle (P13b).
+ */
+const DebugOverlay = import.meta.env.DEV ? defineAsyncComponent(() => import('@/components/v3/DebugOverlay.vue')) : null
+const DEV = import.meta.env.DEV
 
 const mainStudies = mainLevels.map((id) => caseOf(id)!)
 const visibleEarned = computed(() => visibleBadges.filter((b) => earned.value.includes(b.id)).length)
@@ -587,7 +623,7 @@ function doReset() {
 
 function onKey(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null
-  if (event.key === '`') {
+  if (import.meta.env.DEV && event.key === '`') {
     debugOn.value = !debugOn.value
     return
   }
@@ -658,7 +694,7 @@ onBeforeUnmount(() => window.clearTimeout(prefetchTimer))
 
 onMounted(async () => {
   window.addEventListener('keydown', onKey)
-  if (route.query.debug === '1') debugOn.value = true
+  if (import.meta.env.DEV && route.query.debug === '1') debugOn.value = true
   if (route.query.open === 'reward') rewardOpen.value = true
   const fresh = takeNewBadges()
   // The lobby never waits on images or video: it uncovers as soon as it is mounted.
@@ -1094,6 +1130,7 @@ onBeforeUnmount(() => {
 
 /* Phones: the page scrolls; the VII and the level info stay pinned at the top (about 40% of the screen). */
 @media (max-width: 767px) {
+  .lb-secret-q { width: 17px; height: 17px; font-size: 0.75rem; }
   .lb-lobby { height: auto; min-height: 100svh; padding: 10px 16px 24px; grid-template-rows: none; gap: 10px; }
   .lb-hud { flex-wrap: wrap; gap: 10px; }
   .lb-player { flex: 1 1 100%; padding: 0; border: 0; background: none; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; }
@@ -1144,6 +1181,48 @@ onBeforeUnmount(() => {
   .lb-reward-btn { position: fixed !important; left: 16px; bottom: 16px; }
   .lb-mapover-box { padding: 12px; }
   .lb-raid-toast { white-space: normal; width: calc(100vw - 32px); }
+}
+
+/* ---------- P13 §1: the zoomed game screen (see measureFit) ---------- */
+.lb.is-scaled .lb-lobby {
+  zoom: var(--z);
+  width: var(--lw);
+  height: var(--lh);
+  padding: 18px 44px 12px;
+}
+.lb.is-scaled .lb-codex { width: min(600px, calc(var(--lw) - 32px)); max-height: calc(var(--lh) * 0.7); }
+.lb.is-scaled .lb-stage :deep(.vs) { width: min(100%, 640px, calc((var(--lh) - 360px) * 1.03)); }
+.lb.is-scaled .lb-reward-btn { left: 44px; }
+/* The logical box is ~1600 wide: the two-row top bar, whatever the real screen width. */
+.lb.is-scaled .lb-hud { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 16px; }
+.lb.is-scaled .lb-player { grid-column: 1; grid-row: 1 / span 2; }
+.lb.is-scaled .lb-sys { grid-column: 2; grid-row: 1; justify-self: end; }
+.lb.is-scaled .lb-codex-wrap { grid-column: 2; grid-row: 2; justify-self: end; }
+.lb.is-scaled .lb-top { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px) 200px; gap: 0 32px; }
+/* Base sizes (× 1.2 = the 1920 × 1080 values in the brief). */
+.lb.is-scaled .lb-info-head strong { font-size: 1.85rem; }
+.lb.is-scaled .lb-info-head .lb-code { font-size: 1.3rem; }
+.lb.is-scaled .lb-enter { min-height: 47px; }
+.lb.is-scaled .lb-sys-link { font-size: 0.85rem; }
+.lb.is-scaled .lb-controls { font-size: 0.8rem; }
+.lb.is-scaled :deep(.ls) { --card-w: 250px; --card-h: 142px; }
+/* Small labels: ≥ 12 px on screen even at the smallest zoom (0.9), i.e. ≥ 13.5 logical px. */
+.lb.is-scaled .lb-sgcode { font-size: 0.78rem; }
+.lb.is-scaled .lb-secret-q { width: 17px; height: 17px; font-size: 0.78rem; }
+.lb.is-scaled .lb-slot--hidden { width: 17px; height: 17px; }
+.lb.is-scaled .lb-slot--hidden i { font-size: 0.75rem; }
+.lb.is-scaled kbd { font-size: max(0.78em, 0.75rem); }
+.lb.is-scaled .lb-controls kbd { font-size: 0.95em; }
+.lb.is-scaled :deep(.ls-status) { font-size: 0.78rem; }
+.lb.is-scaled :deep(.ls-coop-tag) { font-size: 0.78rem; }
+.lb.is-scaled :deep(.ls-card.is-board .ls-meta) { font-size: 0.78rem; }
+.lb.is-scaled :deep(.pb-label) { font-size: 0.75rem; }
+/* Click areas: ≥ 40 px on screen even at the smallest zoom (0.9). */
+.lb.is-scaled :is(.lb-chip, .lb-switch-btn, .lb-sys-link, .lb-sys-menu-link) { min-height: 46px; }
+.lb.is-scaled .lb-map-zoom { width: 46px; height: 46px; top: 150px; }
+/* The 1500 px "narrow desktop" rules are about the real screen; the zoomed box doesn't need them. */
+@media (max-width: 1500px) {
+  .lb.is-scaled .lb-codex-label { display: inline; }
 }
 
 @media (prefers-reduced-motion: reduce) {

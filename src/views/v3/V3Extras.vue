@@ -101,12 +101,12 @@
         </ul>
       </template>
     </main>
-    <DebugOverlay v-if="debugOn" :locale="locale" :show-clear-all="false" />
+    <component :is="DebugOverlay" v-if="DebugOverlay && debugOn" :locale="locale" :show-clear-all="false" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { L } from '@/data/v3/caseStudies'
@@ -117,7 +117,6 @@ import { questOf, sideQuests, sq } from '@/data/v3/sideQuests'
 import { useV3Fonts } from '@/v3/input'
 import { endSeq, revealIfPending } from '@/v3/wipe'
 import { useProgress } from '@/v3/progress'
-import DebugOverlay from '@/components/v3/DebugOverlay.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -135,8 +134,13 @@ function back() {
   else void router.push({ path: '/', query: { world: kind.value === 'coop' ? 'coop' : 'board' } })
 }
 const { debugOn } = useProgress()
+/**
+ * The debug view exists only while developing (dev server and editor mode). In a build this is `null` and the
+ * component, its notes and its import are dropped from the bundle (P13b).
+ */
+const DebugOverlay = import.meta.env.DEV ? defineAsyncComponent(() => import('@/components/v3/DebugOverlay.vue')) : null
 function onKey(event: KeyboardEvent) {
-  if (event.key === '`') debugOn.value = !debugOn.value
+  if (import.meta.env.DEV && event.key === '`') debugOn.value = !debugOn.value
   else if (event.key === 'Escape') back()
 }
 async function focusTitle() {
@@ -179,10 +183,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ex-bar { position: sticky; top: 0; z-index: 5; padding: 10px clamp(16px, 4vw, 48px); display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--lock); background: rgba(23, 27, 48, 0.92); }
 .ex-back { min-height: 44px; padding: 0 14px 0 8px; display: inline-flex; align-items: center; gap: 8px; color: var(--moon); border: 2px solid var(--lock); background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
 .ex-back:hover { border-color: var(--haze); }
-.ex-back kbd { padding: 0 5px; border: 1px solid currentColor; border-bottom-width: 3px; font-size: 0.75rem; }
+.ex-back kbd { padding: 0 5px; border: 1px solid currentColor; border-bottom-width: 3px; font-size: 0.8rem; }
 .ex-bar-title { display: flex; align-items: center; gap: 10px; color: var(--haze); }
-.ex-hidden-tag { padding: 1px 8px; color: #1b1233; background: var(--raid); font-size: 0.78rem; font-weight: 800; }
-.ex-main { max-width: 1100px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 48px) 96px; }
+.ex-hidden-tag { padding: 1px 8px; color: #1b1233; background: var(--raid); font-size: 0.8rem; font-weight: 800; }
+.ex-main { max-width: min(92vw, 75rem); margin: 0 auto; padding: 40px clamp(16px, 4vw, 48px) 96px; }
 .ex h1 { margin: 0; display: flex; align-items: center; gap: 14px; font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.15; }
 .ex h1:focus { outline: none; }
 .ex-icon { width: 48px; height: 48px; image-rendering: pixelated; }
@@ -199,20 +203,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ex-photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #222; }
 .ex-pin { position: absolute; left: 50%; top: -7px; z-index: 1; width: 14px; height: 14px; transform: translateX(-50%); background: #c8452f; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.3), 2px 2px 0 rgba(0, 0, 0, 0.3); }
 .ex-note { position: relative; margin: -4px 10px 0; padding: 14px 14px 12px; display: grid; gap: 6px; color: #2b1d0e; background: #e9dcb8; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); }
-.ex-note h2 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
+.ex-note h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
 .ex-note .ex-meta { color: #6b5233; }
 .ex-note > p:not(.ex-meta) { line-height: 1.55; font-size: 0.92rem; }
 .ex-open { justify-self: start; margin-top: 2px; padding: 2px 8px; color: #e9dcb8; background: #6b2a10; font-size: 0.85rem; font-weight: 700; }
 
 /* One quest. */
-.ex-quest { max-width: 820px; margin: 0 auto; display: grid; gap: 18px; }
+.ex-quest { max-width: 46rem; margin: 0 auto; display: grid; gap: 18px; }
 .ex-quest .ex-meta { order: -1; }
 .ex-photo--hero { justify-self: start; width: min(560px, 100%); transform: rotate(var(--tilt)); }
 .ex-tape { position: absolute; left: 50%; top: -10px; width: 90px; height: 20px; transform: translateX(-50%) rotate(2deg); background: rgba(233, 220, 184, 0.75); }
 .ex-p { line-height: 1.75; font-size: 1.02rem; }
 .ex-p strong { color: var(--cursor); }
 .ex-p a, .ex-links a { color: var(--cursor); font-weight: 700; }
-.ex-list h2 { margin: 0 0 8px; color: var(--cursor); font-size: 1.05rem; }
+.ex-list h2 { margin: 0 0 8px; color: var(--cursor); font-size: 1.25rem; }
 .ex-list ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.6; }
 .ex-list li::marker { color: var(--cursor); }
 .ex-media { margin: 0; display: grid; gap: 10px; }

@@ -42,7 +42,7 @@ defineProps<{
   padding: 1px 6px;
   color: var(--muted);
   border: 1px dashed currentColor;
-  font-size: 0.74rem !important;
+  font-size: 0.8rem !important;
   line-height: 1.5 !important;
   white-space: nowrap;
 }
@@ -88,6 +88,6 @@ defineProps<{
 .toy .toy-btn:hover:not(:disabled) { color: var(--on-accent); background: var(--accent); }
 .toy .toy-btn--primary { color: var(--on-accent); background: var(--accent); }
 .toy .toy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.toy .toy-btn kbd { font-size: 0.7rem; }
+.toy .toy-btn kbd { font-size: 0.8rem; }
 .toy :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>

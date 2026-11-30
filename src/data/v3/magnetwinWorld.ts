@@ -114,7 +114,7 @@ export const world = {
     ingame: { en: 'In game', zh: '实机' },
     open: { en: 'Open larger', zh: '看大图' },
     close: { en: 'Close', zh: '关闭' },
-    toCheck: { en: 'to check', zh: '待你核' },
+    toCheck: import.meta.env.DEV ? { en: 'to check', zh: '待你核' } : { en: '', zh: '' },
     design: { en: 'Design art', zh: '设计图' },
     candidate: { en: 'Candidate', zh: '候选' },
     turnaround: { en: 'Turnaround', zh: '四视图' }

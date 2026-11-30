@@ -24,7 +24,8 @@ export interface JourneyStep {
   check?: boolean
   fill?: boolean
 }
-export interface GiveUp { text: Localized; check?: boolean }
+/** `hidden`: kept in the data but not shown (P13b: never confirmed by Seven). */
+export interface GiveUp { text: Localized; check?: boolean; hidden?: boolean }
 export interface MakingItem { icon: 'asset' | 'tree' | 'mailbox' | 'check'; title: Localized; text: Localized }
 /**
  * `cover`: a local copy (public/media/magnetwin/devlog/, never hot-linked). `standIn`: the platform cover couldn't be
@@ -164,7 +165,7 @@ export const magnetwin = {
     { text: { en: 'The bar of “over half of all kills come from impacts or the environment”: overturned (11-05)', zh: '“一半以上击倒来自撞击 / 环境”的过关标准：推翻（11-05）' } },
     { text: { en: 'Cube modules (9 cells → 27 cells): dropped. Growth became magnet-element stat upgrades, magnet-born weapons dropped by bosses, and a puppet mount dropped by the colossus.', zh: '魔方模块（9 格 → 27 格）：放弃。成长改为磁元强化数值、Boss 掉落磁生武器、巨像掉落傀儡坐骑。' } },
     { text: { en: 'Stealth play (Arkham-style predator rooms): dropped, only the parkour stayed.', zh: '潜行玩法（阿卡姆式掠食者房间）：放弃，只留下跑酷。' } },
-    { text: { en: 'A big overhaul was called off and replaced by comparing small prototypes', zh: '一次大翻修被叫停，改成小原型对比' }, check: true }
+    { text: { en: 'A big overhaul was called off and replaced by comparing small prototypes', zh: '一次大翻修被叫停，改成小原型对比' }, hidden: true }
   ] as GiveUp[],
 
   makingTitle: { en: 'Project architecture', zh: '项目架构规范' },
@@ -253,13 +254,13 @@ export const magnetwin = {
     tried: { en: 'What I tried', zh: '尝试了什么' },
     result: { en: 'What came of it', zh: '结果' },
     nowTried: { en: 'How it works now', zh: '现在的做法' },
-    toFill: { en: 'To be filled in', zh: '待你补' },
-    toCheck: { en: 'to check', zh: '待你核' },
+    toFill: import.meta.env.DEV ? { en: 'To be filled in', zh: '待你补' } : { en: '', zh: '' },
+    toCheck: import.meta.env.DEV ? { en: 'to check', zh: '待你核' } : { en: '', zh: '' },
     clips: { en: 'Clips', zh: '片段' },
     play: { en: 'Try it', zh: '玩一下' },
-    debugList: { en: 'Not yet checked by Seven', zh: '还没核过的条目' },
+    debugList: import.meta.env.DEV ? { en: 'Not yet checked by Seven', zh: '还没核过的条目' } : { en: '', zh: '' },
     world: { en: 'Curious about the world behind the game?', zh: '如果你对这个游戏的背景感兴趣~' },
-    toDecide: { en: 'to decide', zh: '待你定' }
+    toDecide: import.meta.env.DEV ? { en: 'to decide', zh: '待你定' } : { en: '', zh: '' }
   }
 }
 

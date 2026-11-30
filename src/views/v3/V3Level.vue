@@ -65,7 +65,7 @@
             <section v-for="pillar in study.pillars" :key="pillar.id" class="lv3-section">
               <h3>
                 <span>{{ L(pillar.title, locale) }}</span>
-                <span v-if="pillar.draft" class="lv3-draft">{{ t.draft }}</span>
+                <span v-if="DEV && pillar.draft" class="lv3-draft">{{ t.draft }}</span>
               </h3>
               <p>{{ textOf(pillar) }}</p>
               <LoopVideo
@@ -93,7 +93,7 @@
           <section v-if="study.process" class="lv3-section lv3-process">
             <h2>
               <span>{{ L(study.process.title, locale) }}</span>
-              <span v-if="study.process.draft" class="lv3-draft">{{ t.draft }}</span>
+              <span v-if="DEV && study.process.draft" class="lv3-draft">{{ t.draft }}</span>
             </h2>
             <ol class="lv3-process-list">
               <li v-for="card in study.process.cards" :key="card.img" class="lv3-process-card">
@@ -113,7 +113,7 @@
           <section v-if="study.myWorkList" class="lv3-section lv3-worklist">
             <h2>
               <span>{{ L(study.myWorkTitle, locale) }}</span>
-              <span v-if="study.myWorkList.draft" class="lv3-draft">{{ t.draft }}</span>
+              <span v-if="DEV && study.myWorkList.draft" class="lv3-draft">{{ t.draft }}</span>
             </h2>
             <ul>
               <li v-for="(item, index) in study.myWork" :key="index">{{ L(item, locale) }}</li>
@@ -212,7 +212,7 @@
                 <dt>{{ t.role }}</dt>
                 <dd>
                   <span>{{ L(study.role, locale) }}</span>
-                  <span v-if="study.roleDraft" class="lv3-draft">{{ t.toConfirm }}</span>
+                  <span v-if="DEV && study.roleDraft" class="lv3-draft">{{ t.toConfirm }}</span>
                 </dd>
               </div>
               <div v-if="study.studio"><dt>{{ t.studio }}</dt><dd>{{ L(study.studio, locale) }}</dd></div>
@@ -258,12 +258,12 @@
     <!-- Enter / leave transition (from the lobby's cards only). -->
     <EnterFrame v-if="study && fxMs !== null" :world="study.id" :code="study.level" :title="L(study.hero.title, locale)" :ms="fxMs" full />
 
-    <DebugOverlay v-if="debugOn" :locale="locale" :show-clear-all="false" :checklist="isMag ? { title: L(magnetwin.labels.debugList, locale), items: uncheckedItems(locale) } : null" />
+    <component :is="DebugOverlay" v-if="DebugOverlay && debugOn" :locale="locale" :show-clear-all="false" :checklist="debugChecklist" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useSound } from '@/audio/sfx'
@@ -277,7 +277,6 @@ import { useGamepad, useV3Fonts } from '@/v3/input'
 import ViiStage from '@/components/v3/ViiStage.vue'
 import PixelBadge from '@/components/v3/PixelBadge.vue'
 import LoopVideo from '@/components/v3/LoopVideo.vue'
-import DebugOverlay from '@/components/v3/DebugOverlay.vue'
 import ComboToy from '@/v3/toys/ComboToy.vue'
 import LayersToy from '@/v3/toys/LayersToy.vue'
 import MarketToy from '@/v3/toys/MarketToy.vue'
@@ -302,6 +301,17 @@ useV3Fonts()
 const locale = computed(() => (siteLocale.value === 'zh' ? 'zh' : 'en') as 'en' | 'zh')
 const t = computed(() => ui[locale.value])
 const { earned, fast, award, visit, clear, revealSecret, debugOn, session } = useProgress()
+/**
+ * The debug view exists only while developing (dev server and editor mode). In a build this is `null` and the
+ * component, its notes and its import are dropped from the bundle (P13b).
+ */
+const DebugOverlay = import.meta.env.DEV ? defineAsyncComponent(() => import('@/components/v3/DebugOverlay.vue')) : null
+/** Magnetwin's "not yet checked" list for the debug view; development only. */
+const debugChecklist = import.meta.env.DEV
+  ? computed(() => (isMag.value ? { title: L(magnetwin.labels.debugList, locale.value), items: uncheckedItems(locale.value) } : null))
+  : null
+/** Review marks (draft / to confirm) only while developing (P13b). */
+const DEV = import.meta.env.DEV
 /**
  * False while the enter transition plays (P12): the page body is heavy to mount (a 0.2–0.3 s task), and mounting it
  * under the transition left the screen blank between the wipe and the build. It mounts behind the transition's last
@@ -518,7 +528,7 @@ async function goNext() {
 }
 
 function onKey(event: KeyboardEvent) {
-  if (event.key === '`') debugOn.value = !debugOn.value
+  if (import.meta.env.DEV && event.key === '`') debugOn.value = !debugOn.value
   else if (event.key === 'Escape') void back()
 }
 
@@ -585,7 +595,7 @@ watch(() => route.params.id, () => { void arrive() })
 
 onMounted(() => {
   window.addEventListener('keydown', onKey)
-  if (route.query.debug === '1') debugOn.value = true
+  if (import.meta.env.DEV && route.query.debug === '1') debugOn.value = true
   void arrive()
 })
 onBeforeUnmount(() => {
@@ -621,7 +631,7 @@ onBeforeUnmount(() => {
   border-bottom-width: 3px;
   border-radius: 3px;
   font-family: "Chakra Petch", "Noto Sans SC", sans-serif; font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .lv3-bar {
@@ -659,7 +669,7 @@ onBeforeUnmount(() => {
 .lv3-progress-text { margin-left: 6px; color: var(--muted); font-size: 0.85rem; }
 
 .lv3-hero {
-  max-width: 1240px;
+  max-width: min(92vw, 75rem);
   margin: 0 auto;
   padding: clamp(28px, 6vh, 64px) clamp(16px, 4vw, 48px) 24px;
   display: grid;
@@ -677,23 +687,25 @@ onBeforeUnmount(() => {
 .lv3-meta li { padding: 2px 10px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.88rem; }
 .lv3-hero-vii :deep(.vs) { width: 100%; }
 
-.lv3-hero-media { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+.lv3-hero-media { max-width: min(92vw, 75rem); margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .lv3-hero-media > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 52svh; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); }
 
 .lv3-body {
-  max-width: 1240px;
+  max-width: min(92vw, 75rem);
   margin: 0 auto;
   padding: 16px clamp(16px, 4vw, 48px) 96px;
   display: grid;
-  grid-template-columns: minmax(0, 44rem) minmax(200px, 250px);
+  /* P13 §2: the main column takes the content width (maps, toys, videos grow with it); paragraphs stay ≤ 42em. */
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 250px);
   justify-content: space-between;
   gap: 48px;
 }
 .lv3-worktitle { margin: 40px 0 0; font-size: 1.9rem; line-height: 1.2; }
 .lv3-section { position: relative; padding: 28px 0 8px; }
-.lv3-section h2 { margin: 0 0 12px; font-size: 1.7rem; line-height: 1.2; }
+.lv3-section h2 { margin: 0 0 12px; font-size: 2rem; line-height: 1.2; }
 .lv3-section h3 { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 1.35rem; line-height: 1.25; }
-.lv3-section p { font-size: 1.1rem; line-height: 1.7; }
+.lv3-section p { max-width: 42em; font-size: 1.1rem; line-height: 1.7; }
+.lv3-worklist ul { max-width: 46em; }
 .lv3-intro p { font-size: 1.2rem; }
 .lv3-sentinel { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; }
 .lv3-section h2 .lv3-draft { margin-left: 10px; vertical-align: middle; }
@@ -750,7 +762,7 @@ onBeforeUnmount(() => {
 .lv3-process-shot img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .lv3-process-shot:hover img { opacity: 0.88; }
 .lv3-process-copy { padding: 12px 14px 16px; }
-.lv3-process-copy h3 { margin: 0 0 6px; font-size: 1.12rem; line-height: 1.3; }
+.lv3-process-copy h3 { margin: 0 0 6px; font-size: 1.3rem; line-height: 1.3; }
 .lv3-process-copy p { font-size: 0.98rem !important; line-height: 1.65 !important; }
 .lv3-journal {
   min-height: 44px;
@@ -811,7 +823,7 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
 }
-.lv3-result h2 { margin: 0; font-size: 1.9rem; }
+.lv3-result h2 { margin: 0; font-size: 2rem; }
 .lv3-result h3 { margin: 18px 0 0; color: var(--muted); font-family: var(--body-font); font-size: 0.95rem; font-weight: 500; }
 .lv3-facts { margin: 22px 0 0; display: grid; gap: 8px; }
 .lv3-facts div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px; }

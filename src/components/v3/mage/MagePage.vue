@@ -45,7 +45,7 @@
     <section class="mg-section" aria-labelledby="mg-systems">
       <h2 id="mg-systems">{{ L(mage.systemsTitle, locale) }}</h2>
       <div class="mg-systems">
-        <article v-for="(sys, i) in mage.systems" :key="sys.id" class="mg-sys" :class="{ 'is-flip': i % 2 === 1, 'is-pending': sys.pending }">
+        <article v-for="(sys, i) in mage.systems" :key="sys.id" class="mg-sys" :class="{ 'is-flip': i % 2 === 1, 'is-pending': isPending(sys) }">
           <figure class="mg-sys-media">
             <div v-if="sys.media.set" class="mg-sys-set">
               <img v-for="pic in sys.media.set" :key="pic.src" :src="pic.src" :alt="L(pic.alt, locale)" loading="lazy" />
@@ -58,7 +58,7 @@
                 <img :src="sys.media.inset.src" :alt="L(sys.media.inset.alt, locale)" loading="lazy" />
               </a>
             </template>
-            <span v-if="sys.pending" class="mg-stamp">{{ L(sys.status, locale) }}</span>
+            <span v-if="isPending(sys)" class="mg-stamp">{{ L(sys.status, locale) }}</span>
           </figure>
           <div class="mg-card mg-sys-text">
             <p class="mg-sys-num">{{ i + 1 }}</p>
@@ -133,6 +133,8 @@
 <script setup lang="ts">
 import { L, worldNames } from '@/data/v3/caseStudies'
 import { mage } from '@/data/v3/mage'
+/** A system can carry `pending: true` ("designed, not built" stamp); none does since P13b. */
+const isPending = (sys: object) => (sys as { pending?: boolean }).pending === true
 import { ui } from '@/data/v3/copy'
 import ViiStage from '@/components/v3/ViiStage.vue'
 import OmenMarketToy from '@/v3/toys/OmenMarketToy.vue'
@@ -154,7 +156,7 @@ const emit = defineEmits<{ read: [section: string] }>()
   --orb: #6b5fc7;
   --gold: #e0b24a;
   --hand: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
-  max-width: 1240px;
+  max-width: min(92vw, 75rem);
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 48px);
   color: var(--ink);
@@ -237,8 +239,8 @@ const emit = defineEmits<{ read: [section: string] }>()
 .mg-step { padding: 16px 18px; border: 1px solid rgba(59, 42, 30, 0.3); border-left: 4px solid var(--wood); border-radius: 4px; background: rgba(255, 250, 240, 0.6); }
 .mg-step header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .mg-num { font-family: "Chakra Petch", sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--wood); }
-.mg-step h3 { flex: 1 1 12rem; font-size: 1.08rem; line-height: 1.4; }
-.mg-outcome { padding: 0 8px; border: 1px solid var(--ink); border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.mg-step h3 { flex: 1 1 12rem; font-size: 1.25rem; line-height: 1.4; }
+.mg-outcome { padding: 0 8px; border: 1px solid var(--ink); border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
 .mg-outcome.is-kept { color: #fffaf0; background: var(--ink); }
 .mg-outcome.is-testing, .mg-outcome.is-ongoing { border-style: dashed; }
 .mg-outcome.is-pending { color: var(--orb); border-color: var(--orb); }

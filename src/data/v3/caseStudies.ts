@@ -377,7 +377,6 @@ export const caseStudies: CaseStudy[] = [
     },
     process: {
       title: { en: 'How it was made', zh: '开发过程' },
-      draft: true,
       cards: [
         {
           img: '/img/projects/shimmer/process/01-layer-idea.jpg',
@@ -513,7 +512,6 @@ export const caseStudies: CaseStudy[] = [
     },
     process: {
       title: { en: 'How it was made', zh: '开发过程' },
-      draft: true,
       cards: [
         {
           img: '/img/projects/steam/process/01-day-one.jpg',

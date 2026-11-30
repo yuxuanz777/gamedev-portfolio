@@ -315,12 +315,29 @@ const cards = computed(() => {
 /* ---------- Drawing: candles on paper ---------- */
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 const stageEl = ref<HTMLElement | null>(null)
+/**
+ * The chart is drawn in 640 × 260 logical units; the canvas itself is sized to its on-screen width × devicePixelRatio
+ * (P13 §2), so it stays sharp when the page is wide or the screen is dense.
+ */
+const LW = 640
+const LH = 260
+function fitCanvas(cv: HTMLCanvasElement) {
+  const k = Math.max(1, (cv.clientWidth * (window.devicePixelRatio || 1)) / LW)
+  const w = Math.round(LW * k)
+  if (cv.width !== w) {
+    cv.width = w
+    cv.height = Math.round(LH * k)
+  }
+  return cv.width / LW
+}
 function draw() {
   const cv = canvasEl.value
   const ctx = cv?.getContext('2d')
   if (!cv || !ctx) return
-  const W = cv.width
-  const H = cv.height
+  const k = fitCanvas(cv)
+  ctx.setTransform(k, 0, 0, k, 0, 0)
+  const W = LW
+  const H = LH
   ctx.clearRect(0, 0, W, H)
   ctx.fillStyle = '#f2e6c8'
   ctx.fillRect(0, 0, W, H)
@@ -382,8 +399,15 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
 }
 
-onMounted(draw)
-onBeforeUnmount(() => { cancelAnimationFrame(raf); window.clearTimeout(owlTimer) })
+let resizeObs: ResizeObserver | null = null
+onMounted(() => {
+  draw()
+  if (canvasEl.value && 'ResizeObserver' in window) {
+    resizeObs = new ResizeObserver(() => draw())
+    resizeObs.observe(canvasEl.value)
+  }
+})
+onBeforeUnmount(() => { cancelAnimationFrame(raf); window.clearTimeout(owlTimer); resizeObs?.disconnect() })
 defineExpose({ start, buy, sell, castFarSight, castTimeStop })
 </script>
 
@@ -433,7 +457,7 @@ defineExpose({ start, buy, sell, castFarSight, castTimeStop })
 .toy .om-spell { border-color: #6b5fc7; }
 @media (max-width: 620px) {
   .om-ball img { width: 52px; }
-  .om-ball figcaption, .om-owl figcaption { font-size: 0.78rem; }
+  .om-ball figcaption, .om-owl figcaption { font-size: 0.8rem; }
   .om-owl img { width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
