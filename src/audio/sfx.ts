@@ -5,6 +5,8 @@ import { readonly, ref } from 'vue'
  * Off by default; the visitor turns it on from the header and the choice is remembered.
  */
 export type SfxName = 'hover' | 'select' | 'cast' | 'open' | 'close' | 'page' | 'enable' | 'filter'
+/** Game-event sounds (P6): rewards, the enter transition, the character panel. All synthesized, no recorded game audio. */
+export type EventSfx = 'coin' | 'quest' | 'jump' | 'land' | 'thud' | 'panelOpen' | 'panelClose' | 'tab' | 'roll'
 
 const STORAGE_KEY = 'portfolio-sound'
 const enabled = ref(false)
@@ -105,6 +107,55 @@ const recipes: Record<SfxName, (t: number) => void> = {
   enable: t => {
     ;[523, 784, 1047].forEach((f, i) => tone(f, t + i * 0.07, 0.4, 0.05, 'triangle'))
   }
+}
+
+const events: Record<EventSfx, (t: number) => void> = {
+  // Two or three short high dings, like coins landing.
+  coin: t => {
+    ;[1976, 2637, 2349].forEach((f, i) => tone(f, t + i * 0.07, 0.12, 0.05, 'square'))
+  },
+  // A rising major triad, then its octave.
+  quest: t => {
+    ;[523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.5 - i * 0.05, 0.07, 'triangle'))
+  },
+  jump: t => tone(330, t, 0.16, 0.05, 'square', 880),
+  land: t => {
+    tone(120, t, 0.14, 0.12, 'sine', 60)
+    noise(t, 0.08, 0.05, 900, 300, 1)
+  },
+  thud: t => {
+    tone(90, t, 0.3, 0.2, 'sine', 50)
+    noise(t, 0.12, 0.06, 400, 120, 0.8)
+  },
+  panelOpen: t => {
+    noise(t, 0.18, 0.05, 600, 2400, 0.8)
+    tone(392, t + 0.04, 0.16, 0.04, 'triangle', 587)
+  },
+  panelClose: t => {
+    noise(t, 0.16, 0.05, 2400, 600, 0.8)
+    tone(587, t, 0.14, 0.035, 'triangle', 392)
+  },
+  tab: t => noise(t, 0.09, 0.05, 1800, 3600, 1.4),
+  roll: t => {
+    for (let i = 0; i < 6; i++) tone(700 + i * 120, t + i * 0.045, 0.05, 0.03, 'square')
+  }
+}
+
+/**
+ * Event sounds are on unless the visitor has switched sound off in the lobby (the site's hover/click sounds stay off
+ * until they are switched on). Browsers only allow audio after a click, which every one of these follows.
+ */
+export function playEvent(name: EventSfx) {
+  let stored: string | null = null
+  try {
+    stored = localStorage.getItem(STORAGE_KEY)
+  } catch {
+    stored = null
+  }
+  if (stored === 'off') return
+  const c = audio()
+  if (!c) return
+  events[name](c.currentTime + 0.005)
 }
 
 let lastPlay = 0

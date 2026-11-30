@@ -36,7 +36,22 @@ interface RepositoryStatus {
 
 const API_PREFIX = '/__text-editor'
 const pendingEdits = new Map<string, PendingEdit>()
-let editMode = true
+/**
+ * v3 pages (P10 §7): editing starts off and is switched on from the debug view's "编辑文字" switch (the page talks to
+ * this script through `window.__textEditor`). The state lasts for the browser tab, so it carries across v3 pages.
+ * The old pages keep the old behaviour (on from the start). Committing / publishing is hidden on v3 pages.
+ */
+// P12: v3 is the whole site now (the old pages are off the router), so every page is a v3 page.
+const isV3 = () => true
+const V3_KEY = 'text-editor-v3-on'
+function readV3On() {
+  try {
+    return sessionStorage.getItem(V3_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+let editMode = isV3() ? readV3On() : true
 let busy = false
 
 const style = document.createElement('style')
@@ -86,6 +101,9 @@ style.textContent = `
   .te-field input[type=text] { width:100%; height:39px; padding:0 11px; border:1px solid rgba(223,191,120,.25); border-radius:7px; color:#f0eee7; background:#080d0b; font:12px ui-monospace,SFMono-Regular,Consolas,monospace; }
   .te-check { display:flex; align-items:flex-start; gap:9px; margin-top:15px; color:#d0d2cc; font-size:12px; line-height:1.5; }
   .te-check input { margin-top:3px; accent-color:#c7a45e; }
+  #text-editor-toolbar[hidden] { display:none; }
+  [data-te-pending] { box-shadow:inset 0 -2px 0 #ff9f43; }
+  [data-te-pending]::after { content:"英文待同步"; display:inline-block; margin-left:6px; padding:0 5px; color:#1a1206; background:#ff9f43; font:700 10px/1.6 "Noto Sans SC",sans-serif; vertical-align:0.15em; white-space:nowrap; letter-spacing:0; text-transform:none; }
   @media (max-width:600px) { #text-editor-toolbar { right:10px; bottom:10px; width:calc(100vw - 20px); } .te-dialog-content { padding:14px; } }
 `
 document.head.append(style)
@@ -95,7 +113,7 @@ toolbar.id = 'text-editor-toolbar'
 toolbar.dataset.textEditorUi = 'true'
 toolbar.innerHTML = `
   <div class="te-head">
-    <div class="te-brand"><span class="te-rune">✎</span><div><div class="te-title">本地文本编辑器</div><div class="te-subtitle">只在 npm run edit 中启用</div></div></div>
+    <div class="te-brand"><span class="te-rune">✎</span><div><div class="te-title">本地文本编辑器</div><div class="te-subtitle">只在 npm run edit（vite --mode editor）中启用</div></div></div>
     <button class="te-button te-active" data-action="toggle" type="button">编辑中</button>
   </div>
   <div class="te-body">
@@ -111,6 +129,8 @@ document.body.append(toolbar)
 const toggleButton = toolbar.querySelector<HTMLButtonElement>('[data-action=toggle]')!
 const saveButton = toolbar.querySelector<HTMLButtonElement>('[data-action=save]')!
 const publishButton = toolbar.querySelector<HTMLButtonElement>('[data-action=publish]')!
+/** P11: publishing from the editor is switched off on old and new pages alike; Seven decides separately how to publish. */
+const PUBLISH_ENABLED = false
 const countBadge = toolbar.querySelector<HTMLElement>('.te-count')!
 
 async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -143,18 +163,84 @@ function setBusy(next: boolean) {
   publishButton.disabled = next
 }
 
+const hint = toolbar.querySelector<HTMLElement>('.te-hint')!
+const OLD_HINT = hint.textContent ?? ''
+const V3_HINT = '点中文直接改。卡片、按钮、标签里的文字：按住 Alt 再点。改完按“保存到本地”：先检查语法和结构，通过才写回源文件；中文改动记进 Claude outputs/text-edits/zh-edits.jsonl，英文待同步。'
+
 function updateToolbar() {
   countBadge.textContent = String(pendingEdits.size)
   saveButton.disabled = busy || pendingEdits.size === 0
   toggleButton.classList.toggle('te-active', editMode)
   toggleButton.textContent = editMode ? '编辑中' : '已暂停'
+  const v3 = isV3()
+  // v3: the toolbar only shows while editing is on. Commit / publish is hidden on every page (P11): only "save locally".
+  toolbar.hidden = v3 && !editMode && pendingEdits.size === 0
+  publishButton.hidden = !PUBLISH_ENABLED
+  hint.textContent = v3 ? V3_HINT : OLD_HINT
 }
 
 function setEditMode(next: boolean) {
   editMode = next
+  if (isV3()) {
+    try {
+      sessionStorage.setItem(V3_KEY, next ? '1' : '0')
+    } catch {
+      // Storage blocked: the switch lasts for this page only.
+    }
+  }
   document.querySelector('.text-editor-hover')?.classList.remove('text-editor-hover')
   updateToolbar()
+  if (next) void loadPending()
+  else clearMarks()
+  window.dispatchEvent(new CustomEvent('text-editor-change', { detail: next }))
 }
+
+/* ---------- "英文待同步": Chinese saved here whose English hasn't been updated yet ---------- */
+let pendingTexts: string[] = []
+async function loadPending() {
+  try {
+    const result = await api<{ pending: { after: string }[] }>('/pending')
+    pendingTexts = [...new Set(result.pending.map((p) => p.after.trim()).filter(Boolean))]
+  } catch {
+    pendingTexts = []
+  }
+  markPending()
+}
+function clearMarks() {
+  document.querySelectorAll('[data-te-pending]').forEach((el) => el.removeAttribute('data-te-pending'))
+}
+function markPending() {
+  clearMarks()
+  if (!editMode || pendingTexts.length === 0) return
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent?.trim()
+    const parent = node.parentElement
+    if (!text || !parent || parent.closest('[data-text-editor-ui]')) continue
+    if (pendingTexts.some((p) => text === p || (p.length >= 6 && text.includes(p)))) parent.setAttribute('data-te-pending', '')
+  }
+}
+// Vue re-renders replace text nodes: mark again shortly after the page changes.
+let markTimer = 0
+new MutationObserver((records) => {
+  if (!editMode || pendingTexts.length === 0) return
+  if (records.every((r) => r.target instanceof Element && r.target.closest('[data-text-editor-ui]'))) return
+  window.clearTimeout(markTimer)
+  markTimer = window.setTimeout(markPending, 250)
+}).observe(document.body, { childList: true, subtree: true, characterData: true })
+
+/** The page side (the debug view's switch) reads and sets the state here. */
+;(window as Window & { __textEditor?: unknown }).__textEditor = {
+  get enabled() { return editMode },
+  setEnabled: (on: boolean) => setEditMode(on)
+}
+// SPA navigation between old and v3 pages: keep the toolbar's look in step with the page.
+let lastPath = location.pathname
+window.setInterval(() => {
+  if (location.pathname === lastPath) return
+  lastPath = location.pathname
+  updateToolbar()
+}, 400)
 
 function showModal(title: string, description: string, content: HTMLElement) {
   const modal = document.createElement('div')
@@ -243,7 +329,11 @@ function chooseCandidate(candidates: Candidate[]): Promise<Candidate | null> {
   })
 }
 
-function wrapTextNode(node: Text, candidate: Candidate) {
+/**
+ * `part`: only part of the text node is the source string (a composed line such as "徽章 0/5" or "A · B · C"); the
+ * rest stays as it is.
+ */
+function wrapTextNode(node: Text, candidate: Candidate, part?: { start: number; end: number }) {
   const key = `${candidate.file}:${candidate.offset}`
   const existing = pendingEdits.get(key)
   if (existing?.wrapper.isConnected) {
@@ -252,8 +342,8 @@ function wrapTextNode(node: Text, candidate: Candidate) {
     return
   }
   const fullText = node.data
-  const leading = fullText.match(/^\s*/u)?.[0].length ?? 0
-  const trailing = fullText.match(/\s*$/u)?.[0].length ?? 0
+  const leading = part ? part.start : fullText.match(/^\s*/u)?.[0].length ?? 0
+  const trailing = part ? fullText.length - part.end : fullText.match(/\s*$/u)?.[0].length ?? 0
   const coreLength = fullText.length - leading - trailing
   if (coreLength <= 0) return
   let core = node
@@ -273,10 +363,12 @@ function wrapTextNode(node: Text, candidate: Candidate) {
     wrapper.toggleAttribute('data-text-editor-dirty', (wrapper.textContent ?? '') !== original)
   })
   wrapper.addEventListener('keydown', event => {
+    // Typing must never reach the page's shortcuts (v3: C, M, arrows, Enter, Space, Esc).
+    event.stopPropagation()
     if (event.key === 'Escape') {
       event.preventDefault()
       wrapper.blur()
-      setEditMode(false)
+      if (!isV3()) setEditMode(false)
     }
   })
   wrapper.focus()
@@ -288,6 +380,22 @@ function wrapTextNode(node: Text, candidate: Candidate) {
   updateToolbar()
 }
 
+/**
+ * The Chinese pieces of a composed line, longest first: split on " · ", slashes, arrows, colons and numbers, so
+ * "演示章节 I · 封锁的栅门" tries "演示章节" and "封锁的栅门".
+ */
+function segmentsOf(text: string) {
+  const out: { text: string; start: number }[] = []
+  const re = /[^·／/|→↗▶←■:：()（）\d]+/gu
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const raw = m[0]
+    const lead = raw.length - raw.trimStart().length
+    const piece = raw.trim()
+    if (piece && /[\u3400-\u9fff]/.test(piece) && piece !== text) out.push({ text: piece, start: m.index + lead })
+  }
+  return out.sort((a, b) => b.text.length - a.text.length)
+}
+
 async function beginEditing(event: MouseEvent) {
   const node = textNodeAtPoint(event)
   if (!node || node.parentElement?.closest('[data-text-editor-editing]')) return
@@ -295,16 +403,31 @@ async function beginEditing(event: MouseEvent) {
   if (!text) return
   setBusy(true)
   try {
-    const locale = document.documentElement.lang.toLowerCase().startsWith('zh') ? 'zh' : 'en'
-    const result = await api<{ candidates: Candidate[] }>('/locate', {
-      method: 'POST', body: JSON.stringify({ text, locale })
+    const lang = node.parentElement?.closest('[lang]')?.getAttribute('lang') ?? document.documentElement.lang
+    const locale = lang.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+    const locate = (t: string) => api<{ candidates: Candidate[] }>('/locate', {
+      method: 'POST', body: JSON.stringify({ text: t, locale, v3: isV3() })
     })
+    const result = await locate(text)
+    let range: { start: number; end: number } | undefined
+    if (result.candidates.length === 0) {
+      // A composed line: try its Chinese pieces.
+      const offset = node.data.indexOf(text)
+      for (const seg of segmentsOf(text)) {
+        const found = await locate(seg.text)
+        if (found.candidates.length) {
+          result.candidates = found.candidates
+          range = { start: offset + seg.start, end: offset + seg.start + seg.text.length }
+          break
+        }
+      }
+    }
     if (result.candidates.length === 0) {
       toast('没有在可编辑源码中找到这段文字。动态数字、图标和第三方内容暂不支持。', 'error', 5000)
       return
     }
     const candidate = await chooseCandidate(result.candidates)
-    if (candidate) wrapTextNode(node, candidate)
+    if (candidate) wrapTextNode(node, candidate, range)
   } catch (error) {
     toast(error instanceof Error ? error.message : String(error), 'error', 6000)
   } finally {
@@ -338,7 +461,8 @@ document.addEventListener('click', event => {
 }, true)
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !isEditorUi(event.target)) setEditMode(false)
+  // On v3 pages Esc belongs to the page (back, close); the switch is in the debug view.
+  if (event.key === 'Escape' && !isEditorUi(event.target) && !isV3()) setEditMode(false)
 })
 
 toggleButton.addEventListener('click', () => setEditMode(!editMode))
@@ -381,6 +505,7 @@ saveButton.addEventListener('click', () => {
       pendingEdits.clear()
       dialog.close()
       updateToolbar()
+      window.setTimeout(() => { void loadPending() }, 600)
       toast(`${result.message} 页面会通过热更新显示最新内容。`, 'normal', 5000)
     } catch (error) {
       confirm.disabled = false
@@ -392,6 +517,7 @@ saveButton.addEventListener('click', () => {
 })
 
 publishButton.addEventListener('click', async () => {
+  if (!PUBLISH_ENABLED) return
   setBusy(true)
   try {
     const status = await api<RepositoryStatus>('/status')
@@ -465,4 +591,5 @@ publishButton.addEventListener('click', async () => {
 })
 
 updateToolbar()
-toast('文本编辑器已启动：点击页面文字即可编辑。', 'normal', 4200)
+if (editMode) void loadPending()
+if (!isV3()) toast('文本编辑器已启动：点击页面文字即可编辑。', 'normal', 4200)

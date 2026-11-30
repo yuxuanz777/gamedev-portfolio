@@ -5,6 +5,7 @@ import { extname, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
+import { checkStructure, describeEdit, hasChinese, logZhEdit, quoteAt, readPending, type ZhEdit } from './v3Edits'
 
 const execFileAsync = promisify(execFile)
 const API_PREFIX = '/__text-editor'
@@ -93,28 +94,6 @@ function lineDetails(source: string, offset: number) {
   }
 }
 
-function detectQuote(source: string, offset: number): Candidate['quote'] {
-  let quote: Candidate['quote'] = null
-  let escaped = false
-  for (let index = 0; index < offset; index += 1) {
-    const character = source[index]
-    if (escaped) {
-      escaped = false
-      continue
-    }
-    if (character === '\\') {
-      escaped = true
-      continue
-    }
-    if (quote) {
-      if (character === quote) quote = null
-      continue
-    }
-    if (character === "'" || character === '"' || character === '`') quote = character
-  }
-  return quote
-}
-
 function localeRank(source: string, offset: number, locale: string) {
   const enMarker = source.indexOf('\n  en: {')
   const zhMarker = source.indexOf('\n  zh: {')
@@ -123,7 +102,13 @@ function localeRank(source: string, offset: number, locale: string) {
   return (locale === 'en') === isEnglishBlock ? 0 : 2
 }
 
-async function locateCandidates(root: string, text: string, locale: string): Promise<Candidate[]> {
+/** On a v3 page, v3 sources come first (the same Chinese often also exists in the old site's files). */
+function v3Rank(file: string, v3: boolean) {
+  if (!v3) return 0
+  return /^src\/(data|components|views)\/v3\//.test(file) ? 0 : 1
+}
+
+async function locateCandidates(root: string, text: string, locale: string, v3 = false): Promise<Candidate[]> {
   if (!text.trim()) return []
   const sourceRoot = join(root, 'src')
   const files = await walkSourceFiles(sourceRoot)
@@ -135,8 +120,8 @@ async function locateCandidates(root: string, text: string, locale: string): Pro
     while (offset !== -1) {
       const file = relative(root, absoluteFile).split(sep).join('/')
       const details = lineDetails(source, offset)
-      const quote = extname(absoluteFile) === '.ts' ? detectQuote(source, offset) : null
-      const rank = file === 'src/i18n.ts' ? localeRank(source, offset, locale) : 1
+      const quote = extname(absoluteFile) === '.ts' ? quoteAt(absoluteFile, source, offset, text.length) : null
+      const rank = (file === 'src/i18n.ts' ? localeRank(source, offset, locale) : 1) + v3Rank(file, v3) * 10
       candidates.push({
         id: createHash('sha1').update(`${file}:${offset}:${text}`).digest('hex').slice(0, 12),
         file,
@@ -214,9 +199,16 @@ async function saveEdits(root: string, edits: TextEdit[]) {
   }
   if (grouped.size === 0) throw new Error('文字没有发生变化。')
 
+  // Build every file's new text first and check it (P10 §7: parses, and only string values changed). Nothing is
+  // written unless every file passes.
   const changedFiles: string[] = []
+  const writes: { absolute: string; source: string }[] = []
+  const zhLog: ZhEdit[] = []
+  const time = new Date().toISOString()
   for (const [absolute, fileEdits] of grouped) {
-    let source = await readFile(absolute, 'utf8')
+    const original = await readFile(absolute, 'utf8')
+    let source = original
+    const file = relative(root, absolute).split(sep).join('/')
     const sorted = [...fileEdits].sort((left, right) => right.candidate.offset - left.candidate.offset)
     for (const edit of sorted) {
       const { offset, length, quote } = edit.candidate
@@ -227,17 +219,25 @@ async function saveEdits(root: string, edits: TextEdit[]) {
       if (current !== edit.original) {
         throw new Error(`${edit.candidate.file} 已在编辑期间变化，请刷新页面后重新选择文字。`)
       }
+      if (file.endsWith('.ts') && !quote) throw new Error(`“${edit.original}”不在字符串里（${file}），只能改字符串的值。`)
       source = `${source.slice(0, offset)}${encodeForSource(edit.updated, quote)}${source.slice(offset + length)}`
+      if (hasChinese(edit.original) || hasChinese(edit.updated)) {
+        const { key, en } = describeEdit(file, original, offset)
+        zhLog.push({ time, file, line: lineDetails(original, offset).line, key, before: edit.original, after: edit.updated, en })
+      }
     }
-    await writeFile(absolute, source, 'utf8')
-    changedFiles.push(relative(root, absolute).split(sep).join('/'))
+    checkStructure(file, original, source)
+    writes.push({ absolute, source })
+    changedFiles.push(file)
   }
+  for (const w of writes) await writeFile(w.absolute, w.source, 'utf8')
+  for (const entry of zhLog.reverse()) await logZhEdit(root, entry)
 
   const previous = await readSession(root)
   const files = [...new Set([...previous.files, ...changedFiles])].sort()
   const session = { files, savedAt: new Date().toISOString() }
   await writeSession(root, session)
-  return session
+  return { ...session, changed: changedFiles.length, logged: zhLog.length }
 }
 
 async function run(command: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv): Promise<CommandResult> {
@@ -468,12 +468,16 @@ export function textEditorPlugin(options: TextEditorPluginOptions = {}): Plugin 
             const body = await readJsonBody(request)
             const text = typeof body.text === 'string' ? body.text : ''
             const locale = body.locale === 'zh' ? 'zh' : 'en'
-            return json(response, 200, { candidates: await locateCandidates(root, text, locale) })
+            return json(response, 200, { candidates: await locateCandidates(root, text, locale, body.v3 === true) })
           }
           if (request.method === 'POST' && url.pathname === `${API_PREFIX}/save`) {
             const body = await readJsonBody(request)
             const session = await saveEdits(root, body.edits as TextEdit[])
-            return json(response, 200, { message: `已保存 ${session.files.length} 个源文件。`, session })
+            const note = session.logged ? `，${session.logged} 处中文已记入 zh-edits.jsonl（英文待同步）` : ''
+            return json(response, 200, { message: `已保存 ${session.changed} 个源文件${note}。`, session })
+          }
+          if (request.method === 'GET' && url.pathname === `${API_PREFIX}/pending`) {
+            return json(response, 200, { pending: await readPending(root) })
           }
           if (request.method === 'GET' && url.pathname === `${API_PREFIX}/status`) {
             return json(response, 200, await repositoryStatus(root, pagesRepository))

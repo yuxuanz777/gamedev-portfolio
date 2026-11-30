@@ -17,8 +17,17 @@ function walk(directory) {
 
 function scan(path) {
   const source = readFileSync(path, 'utf8')
-  const assetPattern = /["'`](\/(?:img|d)\/[^"'`?#)\s]+|\/favicon\.(?:ico|svg))/g
-  for (const match of source.matchAll(assetPattern)) referencedAssets.add(match[1])
+  const assetPattern = /["'`](\/(?:img|d|media)\/[^"'`?#)\s]+|\/favicon\.(?:ico|svg))/g
+  for (const match of source.matchAll(assetPattern)) {
+    const asset = match[1]
+    // A loop video is referenced by its base name; it must ship as both MP4 and WebM.
+    if (asset.startsWith('/media/') && !extname(asset)) {
+      referencedAssets.add(`${asset}.mp4`)
+      referencedAssets.add(`${asset}.webm`)
+    } else {
+      referencedAssets.add(asset)
+    }
+  }
 }
 
 walk(sourceRoot)

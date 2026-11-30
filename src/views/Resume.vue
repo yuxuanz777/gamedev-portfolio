@@ -64,7 +64,7 @@
             <div>
               <h2>{{ t('resume.gamedev') }}</h2>
               <div class="tag-list large">
-                <span v-for="(skill, i) in ['Unity', 'Unreal Engine 5', 'Gameplay Ability System', 'Computer Graphics', 'Autodesk Maya']" :key="skill" :style="{ '--n': i }">{{ skill }}</span>
+                <span v-for="(skill, i) in ['Unity', 'Unreal Engine 5', 'Blueprint', 'Computer Graphics', 'Autodesk Maya']" :key="skill" :style="{ '--n': i }">{{ skill }}</span>
               </div>
             </div>
           </div>

@@ -59,10 +59,10 @@ export const designLabCopy: Record<LabLocale, LabCopy> = {
         title: 'Return to Azeroth',
         discipline: 'Personal project · Game design & engineering',
         date: '2026 —',
-        description: 'A Warcraft fan-made action RPG with Souls-like combat, built in Unreal Engine 5 with C++, Blueprint, and GAS — now growing its level, item, and skill systems alongside boss phases and enemy AI.',
+        description: 'A Warcraft fan-made action RPG with Souls-like combat, built entirely in Unreal Engine 5 Blueprints — now growing its level, item, and skill systems alongside boss phases and enemy AI.',
         image: '/img/projects/return-to-azeroth-cover-v2.jpg',
         brandIcon: '/img/brand/vii-stormwind-v2.png',
-        tags: ['Unreal Engine 5', 'C++', 'GAS']
+        tags: ['Unreal Engine 5', 'Blueprint']
       },
       {
         title: 'Shimmer',
@@ -120,10 +120,10 @@ export const designLabCopy: Record<LabLocale, LabCopy> = {
         title: '重返艾泽拉斯',
         discipline: '个人项目 · 游戏设计与工程实现',
         date: '2026 —',
-        description: '使用 Unreal Engine 5、C++、Blueprint 与 GAS，将魔兽同人世界重构为类魂动作 RPG，目前正推进关卡、物品与技能系统的制作。',
+        description: '全部用 Unreal Engine 5 蓝图实现，将魔兽同人世界重构为类魂动作 RPG，目前正推进关卡、物品与技能系统的制作。',
         image: '/img/projects/return-to-azeroth-cover-v2.jpg',
         brandIcon: '/img/brand/vii-stormwind-v2.png',
-        tags: ['Unreal Engine 5', 'C++', 'GAS']
+        tags: ['Unreal Engine 5', 'Blueprint']
       },
       {
         title: 'Shimmer',

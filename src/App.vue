@@ -8,7 +8,7 @@
     </template>
     <main id="main-content" class="main" :class="{ 'main--immersive': isImmersive }">
       <router-view v-slot="{ Component }">
-        <transition name="page" mode="out-in">
+        <transition :name="isV3 ? 'v3-cut' : 'page'" mode="out-in">
           <component :is="Component" />
         </transition>
       </router-view>
@@ -28,6 +28,8 @@ import { useI18n } from './i18n'
 const { t } = useI18n()
 const route = useRoute()
 const isImmersive = computed(() => route.meta.immersive === true)
+// v3 pages run their own transitions: a hard cut here, so no fade to the black page background in between.
+const isV3 = computed(() => route.meta.v3 === true)
 
 // A thin gold "cast line" sweeps across the screen on each page change (not on first load).
 const veilKey = ref(0)

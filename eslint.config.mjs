@@ -11,7 +11,9 @@ export default defineConfigWithVueTs(
       '.local-preview-*/**',
       'node_modules/**',
       'node_modules-vue2-backup/**',
-      'tools/text-editor/**'
+      'tools/text-editor/**',
+      // Playable demos copied in as-is from their own projects (not this site's code).
+      'public/demos/**'
     ]
   },
   pluginVue.configs['flat/essential'],
