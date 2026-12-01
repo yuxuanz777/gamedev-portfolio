@@ -154,8 +154,7 @@
                     <p>{{ L(panel.talentNote, locale) }}:</p>
                     <ul v-if="currentTalent.from.length">
                       <li v-for="id in currentTalent.from" :key="id">
-                        <router-link v-if="id !== 'engine'" :to="`/games/${id}`">{{ L(panel.levelNames[id], locale) }}</router-link>
-                        <span v-else>{{ L(panel.levelNames[id], locale) }}</span>
+                        <router-link :to="`/games/${id}`">{{ L(panel.levelNames[id], locale) }}</router-link>
                       </li>
                     </ul>
                     <p v-else class="cpd-fill">{{ L(panel.talentEmpty, locale) }}</p>

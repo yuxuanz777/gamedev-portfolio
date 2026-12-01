@@ -2,7 +2,7 @@ import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import { afterNavigation } from '@/v3/wipe'
 
 /** Page titles: the lobby gets the full line, every other page "<page> · Seven Zhang" (a level sets its own name). */
-const SITE_TITLE = 'Seven Zhang · Game Designer & Programmer'
+const SITE_TITLE = 'Seven (Yuxuan) Zhang · Game Designer & Gameplay Engineer'
 
 /**
  * P12: v3 is the site. Its pages live at the root (no /v3 prefix); the old site's pages (About, GameProjects,
@@ -16,7 +16,7 @@ const routes: RouteRecordRaw[] = [
     meta: { immersive: true, v3: true }
   },
   {
-    // Off the main route (P8): side quests and co-op raids, opened from the lobby's small cards.
+    // Side projects: the board and one page per quest.
     path: '/side-quests',
     name: 'Side Quests',
     component: () => import('../views/v3/V3Extras.vue'),
@@ -29,13 +29,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/v3/V3Extras.vue'),
     meta: { immersive: true, v3: true, title: 'Side quest', extras: 'quest' }
   },
-  {
-    // The hidden co-op raid (P9b): unlocked from the profile; the direct link works either way.
-    path: '/co-op',
-    name: 'Co-op',
-    component: () => import('../views/v3/V3Extras.vue'),
-    meta: { immersive: true, v3: true, title: 'Co-op raid', extras: 'coop' }
-  },
+  // P14: the hidden co-op raid is gone; its address opens the first team project.
+  { path: '/co-op', redirect: '/games/dreamcatcher' },
   {
     // Magnetwin's world page (P6 §6.7).
     path: '/games/magnetwin/world',
@@ -55,6 +50,8 @@ const routes: RouteRecordRaw[] = [
   { path: '/contact', redirect: { path: '/', query: { open: 'character', invite: '1' } } },
   { path: '/game-projects', redirect: '/' },
   { path: '/other-projects', redirect: '/side-quests' },
+  // P14b: the engine project left the side-quest board for the Engine & Tech section.
+  { path: '/side-quests/engine', redirect: '/games/engine' },
   // Unknown addresses land in the lobby (the old 404 page wore the old site's header and footer).
   { path: '/:pathMatch(.*)*', redirect: '/' }
 ]

@@ -15,22 +15,19 @@
           <li v-for="tag in study.tags" :key="tag">{{ tag }}</li>
           <li>{{ L(aiTag, locale) }}</li>
         </ul>
-        <FieldButton class="mw-worldbtn" to="/games/magnetwin/world" :still="fast">{{ L(mw.worldCta, locale) }}</FieldButton>
       </div>
       <div class="mw-hero-vii">
         <ViiStage world-id="magnetwin" :label="ui[locale].vii" :still="fast" />
       </div>
     </section>
 
+    <!-- P14 §3: what I did comes right after the title. -->
+    <MyRoleBox id="magnetwin" :locale="locale" />
+
     <div class="mw-seam" aria-hidden="true"></div>
     <figure class="mw-hero-clip">
       <LoopVideo :src="mw.heroClip.src" :poster="mw.heroClip.poster" :title="L(mw.heroClip.title, locale)" :caption="L(mw.heroClip.title, locale)" />
     </figure>
-    <p class="mw-worldline">
-      <span class="mw-worldline-label">{{ L(mw.labels.world, locale) }}</span>
-      <span>{{ L(mw.world.text, locale) }}</span>
-      <router-link class="mw-worldlink" to="/games/magnetwin/world">{{ L(mw.worldLink, locale) }} →</router-link>
-    </p>
 
     <!-- 2. Try it. -->
     <section class="mw-section mw-play" aria-labelledby="mw-play-title">
@@ -193,6 +190,18 @@
       </p>
     </section>
 
+    <!-- P14 §3: the world and its bestiary moved down here, under one heading. -->
+    <section class="mw-section mw-more" aria-labelledby="mw-more-title">
+      <h2 id="mw-more-title">{{ L(roleLabels.more, locale) }}</h2>
+      <p class="mw-worldline">
+        <span class="mw-worldline-label">{{ L(mw.labels.world, locale) }}</span>
+        <span>{{ L(mw.world.text, locale) }}</span>
+        <router-link class="mw-worldlink" to="/games/magnetwin/world">{{ L(mw.worldLink, locale) }} →</router-link>
+    </p>
+
+      <FieldButton class="mw-worldbtn" to="/games/magnetwin/world" :still="fast">{{ L(mw.worldCta, locale) }}</FieldButton>
+    </section>
+
     <!-- 7. Dev logs: one card per episode, a button per platform it is on. -->
     <section v-if="mw.devlogs.length" class="mw-section mw-devlogs" aria-labelledby="mw-devlogs-title" data-debug="mwDevlogs">
       <h2 id="mw-devlogs-title">{{ L(mw.devlogTitle, locale) }}</h2>
@@ -238,6 +247,8 @@ import { ui } from '@/data/v3/copy'
 import LoopVideo from '@/components/v3/LoopVideo.vue'
 import ViiStage from '@/components/v3/ViiStage.vue'
 import FieldButton from './FieldButton.vue'
+import MyRoleBox from '@/components/v3/MyRoleBox.vue'
+import { roleLabels } from '@/data/v3/roles'
 import MagnetToy from '@/v3/toys/MagnetToy.vue'
 
 const props = defineProps<{ study: CaseStudy; locale: 'en' | 'zh'; fast: boolean }>()
@@ -351,7 +362,7 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
 /* ---------- Hero ---------- */
 .mw-hero {
   position: relative;
-  padding: clamp(28px, 6vh, 64px) 0 0;
+  padding: clamp(20px, 3.5vh, 40px) 0 0;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr);
   align-items: center;
@@ -359,7 +370,7 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
 }
 /* Constructivist blocks: a red bar along the left edge, a blue one along the right. */
 .mw-hero::before,
-.mw-hero::after { content: ""; position: absolute; top: clamp(28px, 6vh, 64px); width: 10px; height: 62%; }
+.mw-hero::after { content: ""; position: absolute; top: clamp(20px, 3.5vh, 40px); width: 10px; height: 62%; }
 .mw-hero::before { left: calc(-1 * clamp(16px, 4vw, 48px)); background: var(--red); }
 .mw-hero::after { right: calc(-1 * clamp(16px, 4vw, 48px)); background: var(--blue); }
 .mw-world { color: var(--steel); font-size: 0.92rem; }
@@ -368,7 +379,8 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
 .mw .mw-title:focus-visible { outline: none; }
 .mw-title-zh {
   font-family: "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif;
-  font-size: clamp(3.6rem, 9vw, 7.6rem);
+  /* P14b: capped by the screen height too, so My role still fits on the first screen of a 1440 × 900 laptop. */
+  font-size: clamp(3.6rem, min(9vw, 11vh), 7.6rem);
   font-weight: 400;
   letter-spacing: 0.04em;
 }
@@ -378,16 +390,16 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
   color: transparent;
   -webkit-text-stroke: 1.5px var(--ink);
   font-family: "Big Shoulders Display", sans-serif;
-  font-size: clamp(2.6rem, 6.4vw, 5.4rem);
+  font-size: clamp(2.6rem, min(6.4vw, 7.5vh), 5.4rem);
   font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.mw-line { max-width: 36rem; margin-top: 22px !important; font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; line-height: 1.5; }
+.mw-line { max-width: 36rem; margin-top: 14px !important; font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; line-height: 1.5; }
 .mw-sub { max-width: 38rem; margin-top: 12px !important; color: #cfcfcf; }
-.mw-tags { margin: 18px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.mw-tags { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .mw-tags li { padding: 2px 10px; color: var(--steel); border: 1px solid rgba(242, 242, 242, 0.22); font-size: 0.88rem; }
-.mw-hero-vii { width: 100%; max-width: 460px; justify-self: end; }
+.mw-hero-vii { width: 100%; max-width: 22rem; justify-self: end; margin-block: -2.5rem; }
 
 .mw-hero-clip { margin: 0; }
 .mw-hero-clip :deep(.lv-media) { --loop-border: 1px solid rgba(242, 242, 242, 0.2); }
@@ -582,7 +594,8 @@ const brickStyle = (index: number) => ({ '--tilt': `${tilts[index % tilts.length
 
 @media (max-width: 900px) {
   .mw-hero { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .mw-hero-vii { order: -1; max-width: 300px; justify-self: start; }
+  /* P14 §3: on narrow screens the VII would push “My role” off the first screen. */
+  .mw-hero-vii { display: none; }
   .mw-wall-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mw-making-list { grid-template-columns: minmax(0, 1fr); }
   .mw-rules-grid { grid-template-columns: minmax(0, 1fr); }

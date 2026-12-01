@@ -8,7 +8,7 @@
  */
 
 export interface Localized { en: string; zh: string }
-export type WorldId = 'rta' | 'shimmer' | 'steam' | 'magnetwin' | 'mage' | 'nsh'
+export type WorldId = 'rta' | 'shimmer' | 'steam' | 'magnetwin' | 'mage' | 'nsh' | 'dreamcatcher' | 'zero' | 'engine'
 
 export interface Media {
   kind: 'image' | 'loop' | 'youtube' | 'bilibili'
@@ -221,7 +221,7 @@ export interface Badge {
 export const caseStudies: CaseStudy[] = [
   {
     id: 'rta',
-    level: '1-1',
+    level: '2-2',
     status: 'released',
     year: { en: '2026 —', zh: '2026 —' },
     role: { en: 'Design and engineering, personal project', zh: '设计与实现，个人项目' },
@@ -310,10 +310,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'shimmer',
-    level: '1-2',
+    level: '1-4',
     status: 'released',
     year: { en: '2025', zh: '2025' },
-    role: { en: 'Programmer in a 7-person team: mainly combat and systems design, plus the Unity programming', zh: '7 人团队里的程序：主要负责战斗和系统的设计，以及 Unity 程序开发' },
+    role: { en: 'Combat & systems designer, Unity programmer · 7-person jam team', zh: '战斗与系统策划、Unity 程序 · 7 人 Jam 团队' },
     engine: 'Unity',
     tags: ['Unity', 'C#', 'Game Jam', 'Team'],
     hero: {
@@ -440,7 +440,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'steam',
-    level: '1-3',
+    level: '2-4',
     status: 'released',
     year: { en: '2025', zh: '2025' },
     role: { en: 'Solo project: design and implementation', zh: '个人作品：设计与实现' },
@@ -620,7 +620,7 @@ export const caseStudies: CaseStudy[] = [
   {
     id: 'mage',
     slug: 'trading-as-a-mage',
-    level: '2-2',
+    level: '2-3',
     status: 'in-development',
     // The page body is MagePage (copy in mage.ts); these fields feed the lobby and the result panel.
     year: { en: '2026', zh: '2026' },
@@ -649,8 +649,8 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'nsh',
-    level: 'EX-1',
-    status: 'hidden',
+    level: '1-1',
+    status: 'released',
     year: { en: 'Mar – Aug 2026', zh: '2026 年 3 月 – 8 月' },
     role: { en: 'Combat Design Intern', zh: '战斗策划实习生' },
     engine: '',
@@ -661,12 +661,12 @@ export const caseStudies: CaseStudy[] = [
       title: { en: 'Justice Online Mobile', zh: '《逆水寒》手游' },
       subtitle: { en: 'NetEase Leihuo · Combat Design Intern', zh: '网易雷火 · 战斗策划实习生' },
       pitch: {
-        en: 'This season I made 4 skills (two Chengying Bow skills are live; the other two are due to ship in late 2026), the 3C for a new off-hand weapon, and a rework of a large batch of legacy skills.',
-        zh: '新赛年我做了 4 个技能（两个承影弓技能已上线，另外两个预计26年末上线），新的副武器角色3C，外加一大批旧江湖技能的翻新。'
+        en: 'This season I made 4 skills (two Chengying Bow skills have shipped, two are unreleased), the 3C for a new off-hand weapon, and a rework of a large batch of legacy skills.',
+        zh: '新赛年我做了 4 个技能（两个承影弓技能已上线，两个未上线），新的副武器角色3C，外加一大批旧江湖技能的翻新。'
       }
     },
     genre: { en: 'MMO combat design', zh: 'MMO 战斗策划' },
-    kind: { en: 'Hidden level: industry internship', zh: '隐藏关：行业实习' },
+    kind: { en: 'Industry internship', zh: '行业实习' },
     intro: { en: '', zh: '' },
     myWorkTitle: { en: 'What I was responsible for', zh: '我负责的' },
     // Source: Seven's 11-28 corrections and the NetEase entry of the updated Seven_CV.pdf (English follows the résumé wording).
@@ -727,7 +727,95 @@ export const caseStudies: CaseStudy[] = [
     media: [],
     links: []
   }
-
+,
+  {
+    // P14 §4: USC Games team project. The page body is TeamProjectPage (copy in teamProjects.ts).
+    id: 'dreamcatcher',
+    level: '1-2',
+    status: 'in-development',
+    year: { en: '2026 – present', zh: '2026 年至今' },
+    role: { en: 'Combat Designer', zh: '战斗策划' },
+    engine: 'Unreal Engine 5',
+    studio: { en: 'USC Games · Advanced Game Project', zh: 'USC Games · AGP' },
+    tags: ['Unreal Engine 5', 'Blueprint', 'C++', 'Team'],
+    hero: {
+      title: { en: 'The Dreamcatchers', zh: 'The Dreamcatchers' },
+      subtitle: { en: 'USC Games · Combat Designer', zh: 'USC Games · 战斗策划' },
+      pitch: { en: 'A two-player online co-op horror adventure: light the dream with your voice, fight by passing the ball.', zh: '两人在线合作恐怖冒险，用声音照明探索，靠传接球战斗。' },
+      media: { kind: 'image', src: '/media/team/dreamcatcher/cover.webp', title: { en: 'The Dreamcatchers key art', zh: 'The Dreamcatchers 主视觉' } }
+    },
+    genre: { en: 'Co-op horror adventure', zh: '合作恐怖冒险' },
+    kind: { en: 'Co-op horror adventure · USC Games team project', zh: '合作恐怖冒险 · USC Games 团队项目' },
+    intro: { en: '', zh: '' },
+    myWorkTitle: { en: 'What I did', zh: '我做了什么' },
+    myWork: [],
+    pillars: [],
+    media: [],
+    links: []
+  },
+  {
+    id: 'zero',
+    slug: 'zero-conspiracies',
+    level: '1-3',
+    status: 'in-development',
+    year: { en: 'Fall 2026', zh: '2026 秋' },
+    role: { en: 'Combat Designer / Producer', zh: '战斗策划 / 制作人' },
+    engine: 'Unreal Engine 5',
+    studio: { en: 'USC Games · GLO', zh: 'USC Games · GLO' },
+    tags: ['Unreal Engine 5', 'Mobile', 'Team'],
+    hero: {
+      title: { en: 'Zero Conspiracies', zh: 'Zero Conspiracies' },
+      subtitle: { en: 'USC Games · Combat Designer / Producer', zh: 'USC Games · 战斗策划 / 制作人' },
+      pitch: { en: 'A mobile strategy game: run a base, train agents and take nodes on the map, with 3v3 turn-based battles.', zh: '经营基地、训练特工、占领地图节点的手机策略游戏，配 3v3 回合制战斗。' },
+      media: { kind: 'image', src: '/media/team/zero/cover.webp', title: { en: 'Zero Conspiracies main menu', zh: 'Zero Conspiracies 主菜单' } }
+    },
+    genre: { en: 'Mobile strategy, 3v3 turn-based battles', zh: '手机策略，3v3 回合制战斗' },
+    kind: { en: 'Mobile strategy · USC Games team project', zh: '手机策略 · USC Games 团队项目' },
+    intro: { en: '', zh: '' },
+    myWorkTitle: { en: 'What I did', zh: '我做了什么' },
+    myWork: [],
+    pillars: [],
+    media: [],
+    links: []
+  },
+  {
+    // P14b: Engine & Tech, its own lobby section (graphics, animation and tech-art work will join it later). Copy from
+    // the side-quest note it used to be (sideQuests.ts) and the résumé line on the stress test.
+    id: 'engine',
+    level: '3-1',
+    status: 'released',
+    year: { en: 'Aug – Dec 2025', zh: '2025 年 8 月 – 12 月' },
+    role: { en: 'Engine programmer, course project', zh: '引擎程序，课程项目' },
+    engine: 'Prime Engine (C++)',
+    tags: ['C++', 'Engine', 'Graphics'],
+    hero: {
+      title: { en: 'Game Engine Optimization', zh: '游戏引擎优化' },
+      subtitle: { en: 'C++ · Prime Engine architecture', zh: 'C++ · Prime Engine 架构' },
+      pitch: {
+        en: 'A custom C++ engine on the Prime Engine architecture, extended with new systems and performance work: AI, culling, physics, animation, particles.',
+        zh: '基于 Prime Engine 架构的自定义 C++ 引擎，新增多个系统并做性能优化：AI、剔除、物理、动画、粒子。'
+      },
+      media: { kind: 'image', src: '/img/projects/side/engine-cover.webp', title: { en: 'Game engine optimization', zh: '游戏引擎优化' } }
+    },
+    genre: { en: 'Engine programming', zh: '引擎开发' },
+    kind: { en: 'Engine programming · C++ course project', zh: '引擎开发 · C++ 课程项目' },
+    intro: {
+      en: 'Game Engine Optimization extended a custom C++ engine based on Prime Engine architecture with new systems and performance-focused improvements. The code is integrated into a private engine fork; focused code samples are available on request.',
+      zh: '游戏引擎优化项目基于 Prime Engine 架构扩展自定义 C++ 引擎，新增多个系统并进行性能优化。代码已集成到私有引擎分支，可根据需要提供针对性的代码示例。'
+    },
+    myWorkTitle: { en: 'Contributions', zh: '主要贡献' },
+    myWork: [
+      { en: 'Improved NPC decision logic for more adaptive behavior', zh: '改进 NPC 决策逻辑，使行为更具适应性' },
+      { en: 'Built a culling strategy that improved frame rate in the test level', zh: '设计剔除策略，提高测试关卡的运行帧率' },
+      { en: 'Added a physics component for collision and object interaction', zh: '添加物理组件，实现碰撞与物体交互' },
+      { en: 'Extended the animation pipeline with full-body, partial, and additive layer blending', zh: '扩展动画管线，支持全身、局部与叠加动画层混合' },
+      { en: 'Completed a fully functional particle system that runs smoothly in real time', zh: '完成可完整、流畅实时运行的粒子系统' }
+    ],
+    myWorkList: {},
+    pillars: [],
+    media: [{ kind: 'youtube', id: 'Jj7uD8xdJgc', title: { en: 'Game engine development demo', zh: '游戏引擎开发演示' } }],
+    links: [{ label: { en: 'Engine development series (YouTube)', zh: '游戏引擎开发系列（YouTube）' }, url: 'https://www.youtube.com/playlist?list=PL7QmU5jsTP9ZOtcPFmtNszqU58M-maprN' }]
+  }
 ]
 
 export const badges: Badge[] = [
@@ -746,17 +834,14 @@ export const badges: Badge[] = [
   { id: 'mag-magnet', world: 'magnetwin', label: 'MAG', name: { en: 'Magnet mechanic', zh: '磁力机制' } },
   { id: 'mage-omen', world: 'mage', label: 'OMEN', name: { en: 'Trading stocks with magic!', zh: '用魔法来交易股票！' } },
   { id: 'mage-ledger', world: 'mage', label: 'LDG', name: { en: 'Profit & loss review', zh: '盈亏复盘' } },
-  { id: 'nsh-yeyu', world: 'nsh', label: '叶雨', name: { en: 'Skill: 叶雨穿云', zh: '技能：叶雨穿云' }, image: '/img/projects/nishuihan/icon-yeyuchuanyun-px20.png', hidden: true },
-  { id: 'nsh-qingshi', world: 'nsh', label: '青矢', name: { en: 'Skill: 青矢鸣涧', zh: '技能：青矢鸣涧' }, image: '/img/projects/nishuihan/icon-qingshimingjian-px20.png', hidden: true },
-  { id: 'nsh-rework', world: 'nsh', label: '翻新', name: { en: 'Legacy skill rework', zh: '旧技能翻新' }, hidden: true },
-  { id: 'coop-found', world: 'coop', label: 'RAID', name: { en: 'Found the hidden raid', zh: '发现隐藏副本' }, hidden: true }
+  { id: 'nsh-yeyu', world: 'nsh', label: '叶雨', name: { en: 'Skill: 叶雨穿云', zh: '技能：叶雨穿云' }, image: '/img/projects/nishuihan/icon-yeyuchuanyun-px20.png' },
+  { id: 'nsh-qingshi', world: 'nsh', label: '青矢', name: { en: 'Skill: 青矢鸣涧', zh: '技能：青矢鸣涧' }, image: '/img/projects/nishuihan/icon-qingshimingjian-px20.png' },
+  { id: 'nsh-rework', world: 'nsh', label: '翻新', name: { en: 'Legacy skill rework', zh: '旧技能翻新' } },
+  { id: 'coop-found', world: 'coop', label: 'RAID', name: { en: 'USC Games team projects', zh: 'USC Games 团队项目' }, hidden: true }
 ]
 
-/** Hidden badge groups: each shows as one dark "???" cell in the codex until it is found. */
-export const hiddenGroups: { id: 'nsh' | 'coop'; badges: string[] }[] = [
-  { id: 'nsh', badges: ['nsh-yeyu', 'nsh-qingshi', 'nsh-rework'] },
-  { id: 'coop', badges: ['coop-found'] }
-]
+/** P14: nothing is hidden any more (Justice Online and the team projects are ordinary levels). Kept for the codex code. */
+export const hiddenGroups: { id: 'nsh' | 'coop'; badges: string[] }[] = []
 
 export const visibleBadges = badges.filter((badge) => !badge.hidden)
 export const hiddenBadges = badges.filter((badge) => badge.hidden)
@@ -766,15 +851,17 @@ export const caseOf = (id: string) => caseStudies.find((c) => c.id === id || c.s
 export const levelPath = (id: WorldId) => `/games/${caseOf(id)?.slug ?? id}`
 export const L = (value: Localized, locale: 'en' | 'zh') => value[locale]
 
-/** World 1 = finished games, world 2 = Magnetwin; the hidden level sits outside both. */
-export const mainLevels: WorldId[] = ['rta', 'shimmer', 'steam', 'magnetwin', 'mage']
+/** P14: lobby order. World 1 = Professional & Team, world 2 = Solo Projects, world 3 = Engine & Tech (P14b). */
+export const mainLevels: WorldId[] = ['nsh', 'dreamcatcher', 'zero', 'shimmer', 'magnetwin', 'rta', 'mage', 'steam', 'engine']
 export const clearableLevels: WorldId[] = ['rta', 'shimmer', 'steam']
 export const worldNames: Record<WorldId, Localized> = {
-  rta: { en: 'World 1: finished games', zh: '世界 1：已完成的作品' },
-  shimmer: { en: 'World 1: finished games', zh: '世界 1：已完成的作品' },
-  steam: { en: 'World 1: finished games', zh: '世界 1：已完成的作品' },
-  // Draft (p4-task §3).
-  magnetwin: { en: 'World 2: still being overturned', zh: '世界 2：还在推翻中' },
-  mage: { en: 'World 2: in progress', zh: '世界 2：进行中' },
-  nsh: { en: 'Hidden level', zh: '隐藏关' }
+  nsh: { en: 'Professional & Team', zh: '行业与团队项目' },
+  dreamcatcher: { en: 'Professional & Team', zh: '行业与团队项目' },
+  zero: { en: 'Professional & Team', zh: '行业与团队项目' },
+  shimmer: { en: 'Professional & Team', zh: '行业与团队项目' },
+  magnetwin: { en: 'Solo Projects', zh: '个人项目' },
+  rta: { en: 'Solo Projects', zh: '个人项目' },
+  mage: { en: 'Solo Projects', zh: '个人项目' },
+  steam: { en: 'Solo Projects', zh: '个人项目' },
+  engine: { en: 'Engine & Tech', zh: '引擎与技术' }
 }

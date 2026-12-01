@@ -21,6 +21,8 @@
       <MagnetField v-if="isMag" :still="fast" />
       <MagnetwinPage v-if="isMag" :study="study" :locale="locale" :fast="fast" @read="markRead" />
       <MagePage v-if="isMage" :locale="locale" :fast="fast" @read="markRead" />
+      <!-- P14 §4: the two USC Games team projects. -->
+      <TeamProjectPage v-if="isTeam" :id="(study.id as 'dreamcatcher' | 'zero')" :locale="locale" :fast="fast" />
 
       <section v-if="!ownBody" class="lv3-hero">
         <div class="lv3-hero-copy">
@@ -39,6 +41,11 @@
           <ViiStage :world-id="theme.vii ? study.id : null" :label="t.vii" :scaffold="!theme.vii" :still="fast" />
         </div>
       </section>
+
+      <!-- P14 §3: what I did, under the title and before any video or packaging. -->
+      <div v-if="!ownBody" class="lv3-role">
+        <MyRoleBox :id="study.id" :locale="locale" />
+      </div>
 
       <div v-if="study.hero.media && !ownBody" class="lv3-hero-media">
         <img v-if="study.hero.media.kind === 'image'" :src="study.hero.media.src" :alt="L(study.hero.media.title, locale)" width="1280" height="720" fetchpriority="high" />
@@ -198,8 +205,8 @@
 
           <section v-else ref="resultEl" class="lv3-result" data-debug="result" aria-labelledby="lv3-result-title">
             <h2 id="lv3-result-title">{{ t.result }}</h2>
-            <h3>{{ t.resultBadges }}</h3>
-            <div class="lv3-badges">
+            <h3 v-if="levelBadges.length">{{ t.resultBadges }}</h3>
+            <div v-if="levelBadges.length" class="lv3-badges">
               <div v-for="badge in levelBadges" :key="badge.id" class="lv3-badge-row" :class="{ 'is-earned': earned.includes(badge.id) }">
                 <PixelBadge :id="badge.id" :earned="earned.includes(badge.id)" :locale="locale" :size="28" />
                 <span>{{ L(badge.name, locale) }}</span>
@@ -234,7 +241,7 @@
               :key="badge.id"
               :class="{ 'is-earned': earned.includes(badge.id), 'is-fresh': fresh === badge.id && !fast }"
             >
-              <PixelBadge :id="badge.id" :earned="earned.includes(badge.id)" :locale="locale" :size="28" />
+              <PixelBadge :id="badge.id" :earned="earned.includes(badge.id)" :locale="locale" :size="20" />
               <span class="lv3-pickup-name">{{ L(badge.name, locale) }}</span>
             </li>
           </ol>
@@ -267,7 +274,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, r
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useSound } from '@/audio/sfx'
-import { badgesOf, caseOf, clearableLevels, L, levelPath, worldNames, type Pillar, type WorldId } from '@/data/v3/caseStudies'
+import { badgesOf, caseOf, clearableLevels, L, levelPath, mainLevels, worldNames, type Pillar, type WorldId } from '@/data/v3/caseStudies'
 import { themes } from '@/data/v3/themes'
 import { ui } from '@/data/v3/copy'
 import { useProgress } from '@/v3/progress'
@@ -288,6 +295,8 @@ import CreditsRoll from '@/components/v3/shimmer/CreditsRoll.vue'
 import InternSnapshots from '@/components/v3/nsh/InternSnapshots.vue'
 import MagnetwinPage from '@/components/v3/magnetwin/MagnetwinPage.vue'
 import MagePage from '@/components/v3/mage/MagePage.vue'
+import TeamProjectPage from '@/components/v3/team/TeamProjectPage.vue'
+import MyRoleBox from '@/components/v3/MyRoleBox.vue'
 import EnterFrame from '@/components/v3/EnterFrame.vue'
 import { playEvent } from '@/audio/sfx'
 import { magnetwin, uncheckedItems } from '@/data/v3/magnetwin'
@@ -378,7 +387,8 @@ const theme = computed(() => themes[study.value?.id ?? 'none'])
 const isMag = computed(() => study.value?.id === 'magnetwin')
 const isMage = computed(() => study.value?.id === 'mage')
 /** Pages with their own body (shared bar, result panel and pickups only). */
-const ownBody = computed(() => isMag.value || isMage.value)
+const isTeam = computed(() => study.value?.id === 'dreamcatcher' || study.value?.id === 'zero')
+const ownBody = computed(() => isMag.value || isMage.value || isTeam.value)
 const levelBadges = computed(() => (study.value ? badgesOf(study.value.id) : []))
 const levelEarned = computed(() => levelBadges.value.filter((b) => earned.value.includes(b.id)).length)
 /** Everything that can be "read" for progress: case-study sections plus skill cards. */
@@ -390,10 +400,11 @@ const readable = computed(() => [
 ])
 const showIntro = computed(() => Boolean(study.value && study.value.intro.en && study.value.status !== 'in-development' && !study.value.pillars.some((p) => p.from === 'intro')))
 const youtube = computed(() => study.value?.media.find((m) => m.kind === 'youtube') ?? null)
-const order: WorldId[] = ['rta', 'shimmer', 'steam', 'magnetwin', 'mage']
+/** "Next level" follows the lobby's order (P14: team projects first, then solo). */
+const order: WorldId[] = mainLevels
 const nextId = computed(() => {
   const id = study.value?.id
-  if (!id || id === 'nsh') return null
+  if (!id) return null
   return order[order.indexOf(id) + 1] ?? null
 })
 
@@ -636,7 +647,8 @@ onBeforeUnmount(() => {
 
 .lv3-bar {
   position: sticky;
-  top: 0;
+  /* Under the site bar (P14), which publishes its height. */
+  top: var(--sb-h, 0px);
   z-index: 20;
   padding: 10px clamp(16px, 4vw, 48px);
   display: flex;
@@ -663,30 +675,34 @@ onBeforeUnmount(() => {
 .lv3-back:hover { border-color: var(--accent); }
 .lv3-bar-title { display: flex; gap: 10px; font-weight: 600; }
 .lv3-code { color: var(--accent); font-family: "Chakra Petch", "Noto Sans SC", sans-serif; font-variant-numeric: tabular-nums; }
-.lv3-progress { margin-left: auto !important; display: flex; align-items: center; gap: 6px; }
-.lv3-pip { width: 12px; height: 12px; border: 2px solid var(--muted); }
+/* P14c: reading progress is a quiet aside; it must not compete with the title or the My role box. */
+.lv3-progress { margin-left: auto !important; display: flex; align-items: center; gap: 5px; opacity: 0.55; }
+.lv3-pip { width: 8px; height: 8px; border: 1.5px solid var(--muted); }
 .lv3-pip.is-read { border-color: var(--accent); background: var(--accent); }
-.lv3-progress-text { margin-left: 6px; color: var(--muted); font-size: 0.85rem; }
+.lv3-progress-text { margin-left: 4px; color: var(--muted); font-size: 0.76rem; }
 
 .lv3-hero {
   max-width: min(92vw, 75rem);
   margin: 0 auto;
-  padding: clamp(28px, 6vh, 64px) clamp(16px, 4vw, 48px) 24px;
+  padding: clamp(18px, 3vh, 36px) clamp(16px, 4vw, 48px) 12px;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr);
   align-items: center;
   gap: 40px;
 }
 .lv3-world { color: var(--muted); font-size: 0.92rem; }
-.lv3-hero h1 { margin: 6px 0 0; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1.08; }
+.lv3-hero h1 { margin: 6px 0 0; font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.08; }
 .lv3-hero h1:focus { outline: none; }
 .lv3-kind { margin-top: 10px !important; color: var(--accent); font-size: 1.05rem; }
 .lv3-subtitle { margin-top: 10px !important; color: var(--accent); font-family: var(--head-font); font-size: 1.3rem; font-weight: 600; }
 .lv3-pitch { max-width: 38rem; margin-top: 14px !important; font-size: 1.15rem; }
 .lv3-meta { margin: 18px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .lv3-meta li { padding: 2px 10px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.88rem; }
+/* The VII's square has empty sky above and below the letters: let the copy, not that space, set the hero's height. */
+.lv3-hero-vii { justify-self: end; width: min(100%, 22rem); margin-block: -2.5rem; }
 .lv3-hero-vii :deep(.vs) { width: 100%; }
 
+.lv3-role { max-width: min(92vw, 75rem); margin: 0 auto 1.6rem; padding: 0 clamp(16px, 4vw, 48px); }
 .lv3-hero-media { max-width: min(92vw, 75rem); margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .lv3-hero-media > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 52svh; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); }
 
@@ -845,10 +861,12 @@ onBeforeUnmount(() => {
 .lv3-btn:hover { border-color: var(--accent); }
 .lv3-btn--primary { color: var(--on-accent); border-color: var(--accent); background: var(--accent); }
 
-.lv3-pickups { position: sticky; top: 90px; align-self: start; margin-top: 40px; }
-.lv3-pickups-title { margin-bottom: 10px !important; color: var(--muted); font-size: 0.9rem; }
-.lv3-pickups ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-.lv3-pickups li { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.9rem; line-height: 1.3; }
+/* P14c: pickups stay faint and small until pointed at. */
+.lv3-pickups { position: sticky; top: 90px; align-self: start; margin-top: 40px; opacity: 0.5; transition: opacity 160ms ease-out; }
+.lv3-pickups:hover, .lv3-pickups:focus-within { opacity: 1; }
+.lv3-pickups-title { margin-bottom: 8px !important; color: var(--muted); font-size: 0.78rem; }
+.lv3-pickups ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.lv3-pickups li { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
 .lv3-pickups li.is-earned { color: var(--text); }
 .lv3-pickups li.is-fresh :deep(.pb) { animation: lv3-drop 480ms steps(6, end) both; }
 @keyframes lv3-drop {
@@ -902,7 +920,8 @@ onBeforeUnmount(() => {
 
 @media (max-width: 900px) {
   .lv3-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .lv3-hero-vii { max-width: 360px; }
+  /* P14 §3: on narrow screens the VII would push “My role” off the first screen. */
+  .lv3-hero-vii { display: none; }
   .lv3-body { grid-template-columns: minmax(0, 1fr); }
   .lv3-pickups { display: none; }
   .lv3-skill-grid { grid-template-columns: minmax(0, 1fr); }
@@ -911,7 +930,8 @@ onBeforeUnmount(() => {
   .lv3-progress-text { display: none; }
 }
 @media (max-width: 520px) {
-  .lv3-bar { gap: 10px; }
+  .lv3-bar { gap: 10px; padding-top: 6px; padding-bottom: 6px; }
+  .lv3-back { min-height: 40px; font-size: 0.92rem; }
   .lv3-bar-title { display: none; }
   .lv3-result { padding: 20px; }
   .lv3-facts div { grid-template-columns: 1fr; gap: 0; }

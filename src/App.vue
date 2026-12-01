@@ -6,6 +6,8 @@
       <div class="ambient ambient-two" aria-hidden="true"></div>
       <SiteHeader />
     </template>
+    <!-- P14 §1: the portfolio bar on every v3 page. -->
+    <SiteBar v-if="isV3" />
     <main id="main-content" class="main" :class="{ 'main--immersive': isImmersive }">
       <router-view v-slot="{ Component }">
         <transition :name="isV3 ? 'v3-cut' : 'page'" mode="out-in">
@@ -23,6 +25,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SiteHeader from './components/Header.vue'
 import SiteFooter from './components/Footer.vue'
+import SiteBar from './components/v3/SiteBar.vue'
 import { useI18n } from './i18n'
 
 const { t } = useI18n()

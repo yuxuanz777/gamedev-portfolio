@@ -1,6 +1,6 @@
 <template>
-  <!-- Side quests (board + one page per quest) and the co-op raid: off the main route, in the lobby's own skin. -->
   <div class="ex" :class="`is-${kind}`" :lang="locale === 'zh' ? 'zh-CN' : 'en'">
+    <!-- Side quests (board + one page per quest) and the co-op raid: off the main route, in the lobby's own skin. -->
     <header class="ex-bar">
       <button type="button" class="ex-back" @click="back"><kbd>Esc</kbd> <span>{{ kind === 'quest' ? L(sq.back, locale) : t.back }}</span></button>
       <p class="ex-bar-title">

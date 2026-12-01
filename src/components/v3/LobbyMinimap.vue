@@ -20,8 +20,8 @@
           <rect width="200" height="200" fill="#0b0e1f" />
           <rect width="200" height="200" :fill="`url(#mm-grid-${uid})`" />
           <rect v-for="(st, i) in stars" :key="i" :x="st.x" :y="st.y" :width="st.s" :height="st.s" fill="#f1eee4" :opacity="st.o" />
-          <text v-if="big" x="58" y="29" class="mm-zone">{{ L(lc.world1, locale) }}</text>
-          <text v-if="big" x="142" y="29" class="mm-zone">{{ L(lc.world2, locale) }}</text>
+          <text v-if="big" x="100" y="52" class="mm-zone">{{ L(worldNames.nsh, locale) }}</text>
+          <text v-if="big" x="100" y="104" class="mm-zone">{{ L(worldNames.rta, locale) }}</text>
 
           <!-- Gold pixel dots along the walkable paths; a stretch lights up once the level it leaves is read. -->
           <line v-for="e in railEdges" :key="e.key" :x1="e.a.x" :y1="e.a.y" :x2="e.b.x" :y2="e.b.y" :stroke="e.lit ? '#f4cb52' : '#e2bd72'" :stroke-opacity="e.lit ? 0.95 : 0.4" stroke-width="2" stroke-dasharray="2 3" />
@@ -68,7 +68,10 @@
                 <text y="2.6" class="mm-bang-t">!</text>
               </g>
             </template>
-            <text v-if="big" :y="n.id === 'nsh' ? -13 : 17" class="mm-name">{{ shortName(n.id) }}</text>
+            <!-- P14b: a name may break onto a second line ("The / Dreamcatchers"), so four stops still fit in a row. -->
+            <text v-if="big" y="17" class="mm-name">
+              <tspan v-for="(part, i) in nameLines(n.id)" :key="i" x="0" :dy="i ? 6.4 : 0">{{ part }}</tspan>
+            </text>
           </g>
         </g>
 
@@ -95,9 +98,9 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { caseOf, L, type WorldId } from '@/data/v3/caseStudies'
+import { caseOf, L, worldNames, type WorldId } from '@/data/v3/caseStudies'
 import { themes } from '@/data/v3/themes'
-import { crossLinks, mapEdges, mapNodes, type RouteId } from '@/data/v3/lobbyMap'
+import { crossLinks, mapEdges, mapNodes, mapShort, type RouteId } from '@/data/v3/lobbyMap'
 import { lc } from '@/data/v3/lobbyCopy'
 import { MAP_WALK_MAX } from '@/v3/fxTiming'
 
@@ -134,9 +137,9 @@ function onNodeClick(id: RouteId) {
 const uid = Math.random().toString(36).slice(2, 7)
 const tip = ref('')
 
-const shownNodes = computed(() => mapNodes.filter((n) => n.id !== 'nsh' || props.secret))
+const shownNodes = computed(() => mapNodes)
 const nodeAt = (id: RouteId) => mapNodes.find((n) => n.id === id)!
-const edges = computed(() => mapEdges.filter(([a, b]) => props.secret || (a !== 'nsh' && b !== 'nsh')))
+const edges = computed(() => mapEdges)
 const isCross = (a: RouteId, b: RouteId) => crossLinks.some((c) => (c.a === a && c.b === b) || (c.a === b && c.b === a))
 const railEdges = computed(() => edges.value.filter(([a, b]) => !isCross(a, b)).map(([a, b]) => ({ key: `${a}-${b}`, a: nodeAt(a), b: nodeAt(b), lit: props.readOf(a) })))
 const cross = computed(() => crossLinks.map((c) => ({ ...c, a: nodeAt(c.a), b: nodeAt(c.b), lit: props.readOf(c.a) })))
@@ -147,7 +150,7 @@ const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
 const stars = Array.from({ length: 34 }, () => ({ x: Math.round(rand() * 196), y: Math.round(rand() * 196), s: rand() < 0.8 ? 1 : 1.6, o: 0.15 + rand() * 0.35 }))
 
 const study = (id: RouteId) => (id === 'board' || id === 'coop' ? null : caseOf(id))
-const codeOf = (id: RouteId) => (id === 'nsh' ? 'EX' : study(id)?.level ?? '')
+const codeOf = (id: RouteId) => study(id)?.level ?? ''
 function shortName(id: RouteId) {
   if (id === 'board') return L(lc.boardShort, props.locale)
   if (id === 'coop') return props.coop ? L(lc.coopShort, props.locale) : '???'
@@ -163,9 +166,7 @@ const region = computed(() => {
   const id = props.sel
   if (id === 'board') return `${L(lc.sideRow, props.locale)} · ${L(lc.boardName, props.locale)}`
   if (id === 'coop') return `${L(lc.coopWorld, props.locale)} · ${props.coop ? L(lc.coopName, props.locale) : '???'}`
-  if (id === 'nsh') return `EX · ${shortName(id)}`
-  const world = id === 'magnetwin' || id === 'mage' ? lc.world2 : lc.world1
-  return `${L(world, props.locale)} · ${codeOf(id)} ${shortName(id)}`
+  return `${L(worldNames[id as WorldId], props.locale)} · ${shortName(id)}`
 })
 
 /* ---------- Seven ---------- */
@@ -292,6 +293,8 @@ async function hop() {
 onMounted(() => place(target.value))
 onBeforeUnmount(() => { cancelAnimationFrame(raf); window.clearTimeout(hoverTimer) })
 defineExpose({ hop })
+/** Big-map label, split at its line break. */
+const nameLines = (id: RouteId) => (mapShort[id] ? L(mapShort[id]!, props.locale) : shortName(id)).split('\n')
 </script>
 
 <style scoped>

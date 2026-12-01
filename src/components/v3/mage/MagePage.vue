@@ -20,6 +20,9 @@
       </div>
     </section>
 
+    <!-- P14 §3: what I did comes right after the title. -->
+    <MyRoleBox id="mage" :locale="locale" />
+
     <!-- 1. The signature mini-game. -->
     <section class="mg-section" aria-labelledby="mg-play">
       <h2 id="mg-play">{{ L(mage.playTitle, locale) }}</h2>
@@ -133,6 +136,7 @@
 <script setup lang="ts">
 import { L, worldNames } from '@/data/v3/caseStudies'
 import { mage } from '@/data/v3/mage'
+import MyRoleBox from '@/components/v3/MyRoleBox.vue'
 /** A system can carry `pending: true` ("designed, not built" stamp); none does since P13b. */
 const isPending = (sys: object) => (sys as { pending?: boolean }).pending === true
 import { ui } from '@/data/v3/copy'
@@ -167,16 +171,16 @@ const emit = defineEmits<{ read: [section: string] }>()
 .mg-lead { max-width: 46rem; margin: 8px 0 16px !important; color: #5a4636; }
 .mg-section { margin-top: 64px; }
 
-.mg-hero { padding-top: clamp(24px, 5vh, 56px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(240px, 0.9fr); gap: 32px; align-items: center; }
+.mg-hero { padding-top: clamp(20px, 3vh, 40px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(240px, 0.9fr); gap: 32px; align-items: center; }
 .mg-world { color: #7a6450; font-size: 0.92rem; }
 .mg-title { margin: 6px 0 0; display: grid; gap: 4px; }
 .mg-title:focus { outline: none; }
-.mg-logo { display: block; width: min(560px, 100%); height: auto; aspect-ratio: 900 / 394; filter: drop-shadow(2px 3px 0 rgba(59, 42, 30, 0.18)); }
+.mg-logo { display: block; width: min(560px, 100%, 18vh * 900 / 394); height: auto; aspect-ratio: 900 / 394; filter: drop-shadow(2px 3px 0 rgba(59, 42, 30, 0.18)); }
 .mg-title-en { font-family: var(--hand); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 400; color: var(--wood); }
 .mg-line { max-width: 36rem; margin-top: 14px !important; font-size: 1.15rem; line-height: 1.6; }
 .mg-tags { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .mg-tags li { padding: 2px 10px; border: 1px solid rgba(59, 42, 30, 0.35); border-radius: 999px; background: rgba(242, 230, 200, 0.7); font-size: 0.88rem; }
-.mg-hero-vii { width: 100%; max-width: 460px; justify-self: end; }
+.mg-hero-vii { width: 100%; max-width: 22rem; justify-self: end; margin-block: -2.5rem; }
 
 .mg-demo-btn {
   min-height: 48px;
@@ -193,7 +197,7 @@ const emit = defineEmits<{ read: [section: string] }>()
 }
 .mg-demo-btn:hover { background: #a06a45; }
 .mg-demo-btn:focus-visible { outline: 3px solid var(--orb); outline-offset: 3px; }
-.mg-demo-btn--small { margin-top: 18px; min-height: 42px; }
+.mg-demo-btn--small { margin-top: 14px; min-height: 42px; }
 
 /* One trading day as a schedule bar: dawn to night. */
 .mg-day { margin: 18px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
@@ -265,7 +269,8 @@ const emit = defineEmits<{ read: [section: string] }>()
 
 @media (max-width: 900px) {
   .mg-hero { grid-template-columns: minmax(0, 1fr); }
-  .mg-hero-vii { order: -1; max-width: 300px; justify-self: start; }
+  /* P14 §3: on narrow screens the VII would push “My role” off the first screen. */
+  .mg-hero-vii { display: none; }
   .mg-day { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .mg-day-step:nth-child(3) { border-left: 0; }
   .mg-process, .mg-wall { grid-template-columns: minmax(0, 1fr); }

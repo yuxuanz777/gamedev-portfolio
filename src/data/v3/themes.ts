@@ -55,6 +55,9 @@ export interface WorldTheme {
 }
 
 
+/** The USC Games VII, shared by both team projects (P14b). */
+const uscVii: ViiArt = { src: '/img/brand/vii-usc.webp', size: 1254, letterBox: { x: 102, y: 262, w: 1000, h: 711 }, layers: { building: '/img/brand/vii-usc-empty.webp', chars: [{ src: '/img/brand/chars/usc-char.webp', blink: '/img/brand/chars/usc-char-blink.webp', x: 437, y: 661, w: 46 }] }, hero: { x: 395, y: 515, w: 86, h: 148, tx: 757, ty: 470 } }
+
 const svg = (body: string, w: number, h: number) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}")`
 
@@ -147,6 +150,43 @@ export const themes: Record<WorldId | 'none', WorldTheme> = {
     // vii-nishuihan-v03 (= v03-b, chosen 11-28). Letter box: roofs to stone bases; water and arrow rain spill outside.
     vii: { src: '/img/brand/vii-nishuihan-v03.webp', size: 1254, letterBox: { x: 60, y: 210, w: 1085, h: 715 }, layers: { building: '/img/brand/vii-nishuihan-empty-v2.webp', chars: [{ src: '/img/brand/chars/nishuihan-char.webp', blink: '/img/brand/chars/nishuihan-char-blink.webp', x: 376, y: 651, w: 87 }, { src: '/img/brand/chars/nishuihan-dog.webp', blink: '/img/brand/chars/nishuihan-dog-blink.webp', x: 472, y: 651, w: 51 }] }, hero: { x: 330, y: 505, w: 176, h: 152, tx: 752, ty: 450 } },
     icon: { a: '#4fc1a6', c: '#c8452f' }
+  },
+  // P14: the two USC Games team projects. P14b: they share one VII, the USC Trojans building (red brick, cardinal and
+  // gold, a flag on the V) with Seven in a plumed helmet holding a controller. Edge specks and the soft fringe cleaned.
+  // The Dreamcatchers: a candle-lit room in a nightmare; warm orb light on near-black.
+  dreamcatcher: {
+    stage: { top: '#0d0b09', bottom: '#2a2118', light: '#f0c36d', accent: '#8fa8c8', particles: 'dust' },
+    page: {
+      bg: '#12100d', surface: '#1d1a15', text: '#eee7da', muted: '#aaa192', accent: '#f0c36d', accent2: '#8fa8c8', line: 'rgba(240,195,109,0.24)', onAccent: '#12100d',
+      headingFont: '"Alegreya Sans", "Noto Sans SC", sans-serif', bodyFont: '"Alegreya Sans", "Noto Sans SC", sans-serif', headingWeight: 700, radius: '2px',
+      texture: 'radial-gradient(ellipse at 30% 0%, rgba(240,195,109,0.10) 0%, rgba(18,16,13,0) 55%), linear-gradient(180deg, #17130f 0%, #12100d 60%)'
+    },
+    vii: uscVii,
+    icon: { a: '#f0c36d', c: '#8fa8c8' }
+  },
+  // Zero Conspiracies: the menu's slate-blue folder on a tan city map, with the yellow Continue button.
+  zero: {
+    stage: { top: '#1e2738', bottom: '#3b4862', light: '#f2c94c', accent: '#d9534f', particles: 'data' },
+    page: {
+      bg: '#232c3d', surface: '#2e3a50', text: '#f4eee0', muted: '#bdb6a6', accent: '#f2c94c', accent2: '#e0715f', line: 'rgba(242,201,76,0.26)', onAccent: '#232c3d',
+      headingFont: 'Barlow, "Noto Sans SC", sans-serif', bodyFont: 'Barlow, "Noto Sans SC", sans-serif', headingWeight: 700, radius: '4px',
+      texture: 'linear-gradient(180deg, #2a3448 0%, #232c3d 50%)'
+    },
+    vii: uscVii,
+    icon: { a: '#f2c94c', c: '#e0715f' }
+  },
+  // P14b: Engine & Tech. Blueprint blue on graphite, the side-quest note's colour brightened for a dark page.
+  engine: {
+    stage: { top: '#0d131c', bottom: '#1b2a3d', light: '#5fb3ff', accent: '#f2a541', particles: 'data' },
+    page: {
+      bg: '#10161f', surface: '#18212d', text: '#e8edf2', muted: '#9aa8b8', accent: '#5fb3ff', accent2: '#f2a541', line: 'rgba(95,179,255,0.24)', onAccent: '#10161f',
+      headingFont: '"Chakra Petch", "Noto Sans SC", sans-serif', bodyFont: 'Barlow, "Noto Sans SC", sans-serif', headingWeight: 700, radius: '2px',
+      texture: 'repeating-linear-gradient(0deg, rgba(95,179,255,0.035) 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, rgba(95,179,255,0.035) 0 1px, transparent 1px 32px), linear-gradient(180deg, #131b26 0%, #10161f 60%)'
+    },
+    // P14c: the engine VII (wireframe V, a camera and its view cone; Seven under an umbrella). The face is hidden by the
+    // umbrella, so there is no blink frame: breathing only. Stray cyan specks and the soft glow fringe cleaned.
+    vii: { src: '/img/brand/vii-engine.webp', size: 1254, letterBox: { x: 89, y: 275, w: 1052, h: 740 }, layers: { building: '/img/brand/vii-engine-empty.webp', chars: [{ src: '/img/brand/chars/engine-char.webp', x: 434, y: 682, w: 88 }] }, hero: { x: 390, y: 540, w: 88, h: 142, tx: 757, ty: 470 } },
+    icon: { a: '#5fb3ff', c: '#f2a541' }
   }
 }
 

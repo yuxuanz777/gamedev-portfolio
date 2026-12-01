@@ -56,41 +56,39 @@ export const ui = {
   links: { en: 'Links', zh: '链接' },
   role: { en: 'My role', zh: '我的角色' },
   party: { en: 'Party', zh: '队伍' },
-  noMedia: { en: 'No screenshots or video until Seven confirms what can be shown.', zh: '等用户确认哪些能公开，再放截图和视频。' },
-  hidden: { en: 'Hidden level: still entered from the NetEase line on the player card.', zh: '隐藏关：入口不变，点玩家卡片里的网易那一行。' },
+  noMedia: { en: '', zh: '' },
+  hidden: { en: '', zh: '' },
   solo: { en: 'Solo route', zh: '单人路线' },
   team: { en: 'Team route', zh: '组队' },
   legend: { en: 'Legend', zh: '图例' },
   legendCleared: { en: 'Cleared (flag)', zh: '已通关（插旗）' },
   legendUnread: { en: 'Not read yet', zh: '还没读完' },
-  legendLocked: { en: 'Locked, in the fog', zh: '上锁、在迷雾里' },
+  legendLocked: { en: '', zh: '' },
   legendLeads: { en: 'Same kind / continues', zh: '同类 / 延续' },
   legendWalked: { en: 'Walked', zh: '走过的路' },
   pressEnter: { en: 'Enter to go in', zh: 'Enter 进入' },
-  unpublished: { en: 'Not public yet.', zh: '内容暂未公开。' }
+  unpublished: { en: '', zh: '' }
 }
 
 /** Raids (team projects), from the résumé. Shimmer could hang here too. */
 export const raids = [
   {
     id: 'dreamcatcher',
-    name: { en: 'Dreamcatcher', zh: 'Dreamcatcher' },
+    name: { en: 'The Dreamcatchers', zh: 'The Dreamcatchers' },
     tag: { en: 'USC Games · Advanced Game Project', zh: 'USC Games · AGP' },
     date: { en: 'Aug 2026 – present', zh: '2026 年 8 月至今' },
-    party: { en: '30+ members', zh: '30+ 人' },
+    party: { en: '~55 members', zh: '约 55 人' },
     role: { en: 'Combat designer', zh: '战斗策划' },
-    // Everything else stays off until Seven confirms what is public.
-    text: { en: 'Not public yet.', zh: '内容暂未公开。' }
+    text: { en: 'A two-player online co-op horror adventure: light the dream with your voice, fight by passing the ball.', zh: '两人在线合作恐怖冒险，用声音照明探索，靠传接球战斗。' }
   },
   {
     id: 'zero',
     name: { en: 'Zero Conspiracies', zh: 'Zero Conspiracies' },
     tag: { en: 'USC Games · GLO (formerly Project Disciple)', zh: 'USC Games · GLO（原名 Project Disciple）' },
     date: { en: 'Sep 2026 – present', zh: '2026 年 9 月至今' },
-    party: { en: '20+ members', zh: '20+ 人' },
-    role: { en: 'Designer / producer', zh: '策划 / 制作人' },
-    // Everything else stays off until Seven confirms what is public.
-    text: { en: 'Not public yet.', zh: '内容暂未公开。' }
+    party: { en: '~40 members', zh: '约 40 人' },
+    role: { en: 'Combat Designer / Producer', zh: '战斗策划 / 制作人' },
+    text: { en: 'A mobile strategy game with 3v3 turn-based battles, targeting a Philippines launch.', zh: '配 3v3 回合制战斗的手机策略游戏，计划在菲律宾上线。' }
   }
 ]
 
@@ -209,11 +207,11 @@ export const panel = {
       id: 'uscgames',
       level: 1,
       name: { en: 'USC Games', zh: 'USC Games' },
-      sub: { en: 'Dreamcatcher (AGP) · Zero Conspiracies (GLO) · 2026 – present', zh: 'Dreamcatcher（AGP）· Zero Conspiracies（GLO）· 2026 至今' },
+      sub: { en: 'The Dreamcatchers (AGP) · Zero Conspiracies (GLO) · 2026 – present', zh: 'The Dreamcatchers（AGP）· Zero Conspiracies（GLO）· 2026 至今' },
       standing: 'ongoing',
       quests: [
-        { en: 'Dreamcatcher: combat designer in a 30+ member team; full TDD; 3C, abilities and boss prototypes in Blueprints and C++.', zh: 'Dreamcatcher：30+ 人团队的战斗策划；完整 TDD；用蓝图和 C++ 做 3C、能力和 Boss 原型。' },
-        { en: 'Zero Conspiracies: designer / producer; 0-to-1 turn-based battle system; agent management system for the MVP launch in Singapore.', zh: 'Zero Conspiracies：策划 / 制作人；从零做回合制战斗；为新加坡 MVP 上线维护特工管理系统。' }
+        { en: 'The Dreamcatchers: combat designer in a ~55-person team; rebalanced the boss fight with my own simulator; built aiming, the orb’s rebound, the camera and abilities in Blueprints and C++; wrote the Combat Damage System TDD.', zh: 'The Dreamcatchers：约 55 人团队的战斗策划；用自己写的模拟器重定 Boss 战数值；用蓝图和 C++ 实现瞄准、球的反弹、镜头和角色能力；写了 Combat Damage System 的 TDD。' },
+        { en: 'Zero Conspiracies: combat designer / producer; battle flow, enemy faction AI and the results screen; data-driven agent training; produced a 4-person pod for 6 sprints; targeting a Philippines launch.', zh: 'Zero Conspiracies：战斗策划 / 制作人；做了战斗流程、敌方阵营 AI 和结算面板，以及数据驱动的特工训练；以 Producer 身份带 4 人小组 6 个 sprint；计划在菲律宾上线。' }
       ]
     },
     {
@@ -255,7 +253,7 @@ export const panel = {
   ] as { id: string; group?: 'academy'; level: number; name: Localized; sub: Localized; standing: 'done' | 'ongoing'; quests: Localized[]; tags?: string[] }[],
   academyTitle: { en: 'Academies', zh: '学院' },
   /** The USC Games row also opens the hidden co-op raid. */
-  repRaidHint: { en: 'Something opened somewhere…', zh: '好像有什么地方打开了……' },
+  repRaidHint: { en: '', zh: '' },
   standing: { done: { en: 'Completed', zh: '已完成' }, ongoing: { en: 'In progress', zh: '进行中' } },
   /** Skills from the résumé; which project trained each one is a draft mapping until Seven confirms. */
   talents: [
@@ -281,12 +279,12 @@ export const panel = {
   interests: { en: 'I love all kinds of games, literature, film and distance running. In college I published a short story and finished a half marathon.', zh: '热爱各种游戏、文学、电影和长跑，本科期间发表过短篇小说，完成过半程马拉松。' },
   talentEmpty: { en: 'No level on the map for this one', zh: '地图上没有对应的关卡' },
   levelNames: {
-    nsh: { en: 'EX-1 Justice Online', zh: 'EX-1 逆水寒' },
-    rta: { en: '1-1 Return to Azeroth', zh: '1-1 重返艾泽拉斯' },
-    shimmer: { en: '1-2 Shimmer', zh: '1-2 Shimmer' },
-    steam: { en: '1-3 Steam Simulator', zh: '1-3 Steam 模拟器' },
+    nsh: { en: '1-1 Justice Online', zh: '1-1 逆水寒' },
+    shimmer: { en: '1-4 Shimmer', zh: '1-4 Shimmer' },
     magnetwin: { en: '2-1 Magnetwin', zh: '2-1 Magnetwin' },
-    engine: { en: 'Side quest: engine optimization', zh: '支线：游戏引擎优化' }
+    rta: { en: '2-2 Return to Azeroth', zh: '2-2 重返艾泽拉斯' },
+    steam: { en: '2-4 Steam Simulator', zh: '2-4 Steam 模拟器' },
+    engine: { en: '3-1 Game Engine Optimization', zh: '3-1 游戏引擎优化' }
   } as Record<string, Localized>,
   played: [
     ['Games on Steam', '1500+h'],

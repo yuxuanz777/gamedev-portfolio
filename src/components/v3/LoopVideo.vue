@@ -1,5 +1,5 @@
 <template>
-  <figure ref="rootEl" class="lv-loop">
+  <figure ref="rootEl" class="lv-loop" :style="ratio ? { '--lv-ratio': ratio } : undefined">
     <!-- Reduced motion: the poster only, never the moving clip. -->
     <img v-if="reducedMotion" class="lv-media" :src="poster" :alt="title" loading="lazy" />
     <video
@@ -14,7 +14,7 @@
       :aria-label="title"
     >
       <template v-if="loaded">
-        <source :src="`${src}.webm`" type="video/webm" />
+        <source v-if="!mp4Only" :src="`${src}.webm`" type="video/webm" />
         <source :src="`${src}.mp4`" type="video/mp4" />
       </template>
     </video>
@@ -27,8 +27,10 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 /** Short loop: loads only once it scrolls into view, pauses off-screen, poster first. Muted unless `sound` and toggled on. */
-withDefaults(defineProps<{ src: string; poster: string; title: string; caption?: string; sound?: boolean; soundLabel?: string; muteLabel?: string }>(), {
+withDefaults(defineProps<{ src: string; poster: string; title: string; caption?: string; sound?: boolean; soundLabel?: string; muteLabel?: string; ratio?: string; mp4Only?: boolean }>(), {
   caption: '',
+  ratio: '',
+  mp4Only: false,
   sound: false,
   soundLabel: 'Sound on',
   muteLabel: 'Mute'
@@ -73,6 +75,6 @@ onBeforeUnmount(() => observer?.disconnect())
 <style scoped>
 .lv-loop { position: relative; margin: 0; }
 .lv-sound { position: absolute; right: 8px; top: 8px; min-height: 32px; padding: 0 10px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(0, 0, 0, 0.6); font: inherit; font-size: 0.8rem; cursor: pointer; }
-.lv-media { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; border: var(--loop-border, 2px solid rgba(255, 255, 255, 0.15)); border-radius: var(--loop-radius, 0); }
+.lv-media { display: block; width: 100%; aspect-ratio: var(--lv-ratio, 16 / 9); object-fit: cover; background: #000; border: var(--loop-border, 2px solid rgba(255, 255, 255, 0.15)); border-radius: var(--loop-radius, 0); }
 .lv-caption { margin-top: 6px; color: var(--loop-caption, inherit); font-size: 0.85rem; opacity: 0.8; }
 </style>

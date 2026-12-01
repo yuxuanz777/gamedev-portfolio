@@ -42,7 +42,7 @@
             <span class="ls-coop-tag">{{ coop ? L(lc.coopWorld, locale) : '???' }}</span>
             <span class="ls-name">{{ L(lc.coopName, locale) }}</span>
             <span v-if="!coop" class="ls-meta">{{ L(lc.coopLocked, locale) }}</span>
-            <span v-else class="ls-chips"><span>Dreamcatcher</span><span>Zero Conspiracies</span></span>
+            <span v-else class="ls-chips"><span>The Dreamcatchers</span><span>Zero Conspiracies</span></span>
           </span>
         </template>
 

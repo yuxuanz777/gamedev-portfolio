@@ -1,34 +1,55 @@
 /**
  * The lobby's minimap (P9 §1.2): the branching route drawn small in a 200 × 200 circle.
- * World 1 down the left, world 2 down the right, two links across, the side cards along the bottom.
  */
 import type { Localized, WorldId } from './caseStudies'
 
 export type RouteId = WorldId | 'board' | 'coop'
 
 export interface MapNode { id: RouteId; x: number; y: number }
+/**
+ * P14: two rows, like the lobby's sections. Top: Professional & Team (left to right in lobby order). Bottom: Solo,
+ * arranged so the two "same kind" links run left to right (RtA → Magnetwin, Steam → Mage). The side-quest board
+ * hangs below. The hidden raid is gone. P14b: Engine & Tech sits beside the board on the bottom row.
+ */
 export const mapNodes: MapNode[] = [
-  { id: 'rta', x: 58, y: 60 },
-  { id: 'shimmer', x: 58, y: 97 },
-  { id: 'steam', x: 58, y: 134 },
-  { id: 'magnetwin', x: 142, y: 60 },
-  { id: 'mage', x: 142, y: 134 },
-  { id: 'board', x: 78, y: 164 },
-  { id: 'coop', x: 122, y: 164 },
-  { id: 'nsh', x: 100, y: 26 }
+  { id: 'nsh', x: 40, y: 72 },
+  { id: 'dreamcatcher', x: 80, y: 72 },
+  { id: 'zero', x: 120, y: 72 },
+  { id: 'shimmer', x: 160, y: 72 },
+  { id: 'rta', x: 40, y: 122 },
+  { id: 'magnetwin', x: 80, y: 122 },
+  { id: 'steam', x: 120, y: 122 },
+  { id: 'mage', x: 160, y: 122 },
+  { id: 'engine', x: 70, y: 162 },
+  { id: 'board', x: 130, y: 162 }
 ]
 
-/** Paths Seven can walk. The two cross links count; the hidden level's path only once it is found. */
+/** Short names for the big map, where four stops share a row. */
+export const mapShort: Partial<Record<RouteId, Localized>> = {
+  nsh: { en: 'Justice\nOnline', zh: '逆水寒' },
+  dreamcatcher: { en: 'The\nDreamcatchers', zh: 'The\nDreamcatchers' },
+  zero: { en: 'Zero Consp.', zh: 'Zero' },
+  shimmer: { en: 'Shimmer', zh: 'Shimmer' },
+  rta: { en: 'Azeroth', zh: '重返艾泽' },
+  magnetwin: { en: 'Magnetwin', zh: '磁生双刃' },
+  steam: { en: 'Steam Sim', zh: 'Steam 模拟' },
+  mage: { en: 'Mage', zh: '学魔法' },
+  engine: { en: 'Engine', zh: '引擎优化' }
+}
+
+/** Paths Seven can walk (the two cross links count). */
 export const mapEdges: [RouteId, RouteId][] = [
-  ['rta', 'shimmer'],
-  ['shimmer', 'steam'],
-  ['steam', 'board'],
-  ['board', 'coop'],
-  ['coop', 'mage'],
+  ['nsh', 'dreamcatcher'],
+  ['dreamcatcher', 'zero'],
+  ['zero', 'shimmer'],
+  ['nsh', 'rta'],
+  ['shimmer', 'mage'],
   ['rta', 'magnetwin'],
+  ['magnetwin', 'steam'],
   ['steam', 'mage'],
-  ['rta', 'nsh'],
-  ['nsh', 'magnetwin']
+  ['magnetwin', 'engine'],
+  ['engine', 'board'],
+  ['steam', 'board']
 ]
 
 /** "Same kind / carried on": dashed with a small arrow, a line of why on hover. */
@@ -47,5 +68,5 @@ export const crossLinks: { key: string; a: RouteId; b: RouteId; why: Localized }
   }
 ]
 
-/** The strip's order, left to right (the hidden level appears after world 2 once found). */
-export const stripOrder: RouteId[] = ['rta', 'shimmer', 'steam', 'magnetwin', 'mage', 'nsh', 'coop', 'board']
+/** The lobby's order, top to bottom (P14 §2). */
+export const stripOrder: RouteId[] = ['nsh', 'dreamcatcher', 'zero', 'shimmer', 'magnetwin', 'rta', 'mage', 'steam', 'engine', 'board']

@@ -29,49 +29,9 @@ export interface SideQuest {
 }
 
 const S = '/img/projects/side/'
-const PLAYLIST = 'https://www.youtube.com/playlist?list=PL7QmU5jsTP9ZOtcPFmtNszqU58M-maprN'
 
 export const sideQuests: SideQuest[] = [
-  {
-    id: 'engine',
-    oldId: 'engine-optimization',
-    name: { en: 'Game Engine Optimization · C++', zh: '游戏引擎优化 · C++' },
-    date: { en: 'Aug — Dec 2025', zh: '2025 年 8 月 — 12 月' },
-    tags: ['Engine', 'C++', 'Graphics'],
-    pin: { src: S + 'engine-cover.webp', alt: { en: 'Game engine optimization', zh: '游戏引擎优化' } },
-    blurb: { en: 'A custom C++ engine on the Prime Engine architecture: AI, culling, physics, animation, particles.', zh: '基于 Prime Engine 架构的自定义 C++ 引擎：AI、剔除、物理、动画、粒子。' },
-    colour: '#3979b8',
-    blocks: [
-      {
-        kind: 'text',
-        lead: { en: 'Game Engine Optimization', zh: '游戏引擎优化' },
-        text: {
-          en: 'extended a custom C++ engine based on Prime Engine architecture with new systems and performance-focused improvements.',
-          zh: '项目基于 Prime Engine 架构扩展自定义 C++ 引擎，新增多个系统并进行性能优化。'
-        }
-      },
-      {
-        kind: 'list',
-        title: { en: 'Contributions', zh: '主要贡献' },
-        items: [
-          { en: 'Improved NPC decision logic for more adaptive behavior', zh: '改进 NPC 决策逻辑，使行为更具适应性' },
-          { en: 'Built a culling strategy that improved frame rate in the test level', zh: '设计剔除策略，提高测试关卡的运行帧率' },
-          { en: 'Added a physics component for collision and object interaction', zh: '添加物理组件，实现碰撞与物体交互' },
-          { en: 'Extended the animation pipeline with full-body, partial, and additive layer blending', zh: '扩展动画管线，支持全身、局部与叠加动画层混合' },
-          { en: 'Completed a fully functional particle system that runs smoothly in real time', zh: '完成可完整、流畅实时运行的粒子系统' }
-        ]
-      },
-      {
-        kind: 'youtube',
-        id: 'Jj7uD8xdJgc',
-        poster: S + 'engine-cover.webp',
-        title: { en: 'Game engine development demo', zh: '游戏引擎开发演示' },
-        before: { en: 'More demonstrations are available in my', zh: '更多演示请查看我的' },
-        link: { label: { en: 'engine development series', zh: '游戏引擎开发系列' }, url: PLAYLIST }
-      },
-      { kind: 'notice', text: { en: 'The code is integrated into a private engine fork. Focused code samples are available on request.', zh: '代码已集成到私有引擎分支，可根据需要提供针对性的代码示例。' } }
-    ]
-  },
+  // P14b: Game Engine Optimization moved to its own lobby section, Engine & Tech (/games/engine; caseStudies.ts).
   {
     id: 'mri',
     oldId: 'ai-mri-recon',
@@ -158,7 +118,7 @@ export const questOf = (id: string) => sideQuests.find((q) => q.id === id)
 
 export const sq = {
   board: { en: 'Side-quest board', zh: '支线任务板' },
-  boardLead: { en: 'Smaller projects off the main road: an engine, a research paper, a handful of classic games.', zh: '主线之外的小项目：一个引擎、一篇论文、几个经典小游戏。' },
+  boardLead: { en: 'Smaller projects off the main road: a research paper and a handful of classic games.', zh: '主线之外的小项目：一篇论文和几个经典小游戏。' },
   open: { en: 'Open the quest', zh: '打开任务' },
   back: { en: 'Back to the board', zh: '回任务板' },
   play: { en: 'Play the video', zh: '播放视频' },

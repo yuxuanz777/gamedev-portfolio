@@ -20,8 +20,14 @@ function scan(path) {
   const assetPattern = /["'`](\/(?:img|d|media)\/[^"'`?#)\s]+|\/favicon\.(?:ico|svg))/g
   for (const match of source.matchAll(assetPattern)) {
     const asset = match[1]
+    // A folder prefix is not an asset.
+    if (asset.endsWith('/')) continue
+    // Team project clips (P14) ship as MP4 only, with a WebP poster next to them.
+    if (asset.startsWith('/media/team/') && !extname(asset)) {
+      referencedAssets.add(`${asset}.mp4`)
+      referencedAssets.add(`${asset}.webp`)
     // A loop video is referenced by its base name; it must ship as both MP4 and WebM.
-    if (asset.startsWith('/media/') && !extname(asset)) {
+    } else if (asset.startsWith('/media/') && !extname(asset)) {
       referencedAssets.add(`${asset}.mp4`)
       referencedAssets.add(`${asset}.webm`)
     } else {
