@@ -247,7 +247,8 @@ export const panel = {
       standing: 'done',
       quests: [
         { en: 'B.Eng. in Biomedical Engineering, Aug 2021 – Jun 2025', zh: '生物医学工程学士，2021 年 8 月 – 2025 年 6 月' },
-        { en: 'Focus: AI medical imaging and interdisciplinary research', zh: '方向：AI 医学影像与交叉学科研究' }
+        { en: 'Focus: AI medical imaging and interdisciplinary research', zh: '方向：AI 医学影像与交叉学科研究' },
+        { en: '2024 MCM Honorable Mention (Mathematical Contest in Modeling, three-person team)', zh: '2024 年美国大学生数学建模竞赛（MCM）荣誉奖，三人团队' }
       ]
     }
   ] as { id: string; group?: 'academy'; level: number; name: Localized; sub: Localized; standing: 'done' | 'ongoing'; quests: Localized[]; tags?: string[] }[],
@@ -305,7 +306,10 @@ export const panel = {
     { id: 'taptap', date: '2025-11', name: { en: '21 days', zh: '21 天' }, text: { en: 'Delivered Shimmer for TapTap’s 21-day Game Jam', zh: '在 TapTap 21 天 Game Jam 交付 Shimmer' } },
     { id: 'ld58', date: '2025-10', name: { en: 'Ludum Dare 58', zh: 'Ludum Dare 58' }, text: { en: 'Delivered Steam Simulator for Ludum Dare 58', zh: '在 Ludum Dare 58 交付 Steam 模拟器' } },
     { id: 'tnnls', date: '2026', name: { en: 'Published', zh: '发表' }, text: { en: 'MRI reconstruction paper published in IEEE TNNLS, 2026', zh: 'MRI 重建论文 2026 年发表于 IEEE TNNLS' } },
-    { id: 'engine', date: '2025-12', name: { en: '+50%', zh: '+50%' }, text: { en: 'Engine work raised stress-test frame rate by more than 50%', zh: '引擎优化让压力测试帧率提高 50% 以上' } }
+    { id: 'engine', date: '2025-12', name: { en: '+50%', zh: '+50%' }, text: { en: 'Engine work raised stress-test frame rate by more than 50%', zh: '引擎优化让压力测试帧率提高 50% 以上' } },
+    // P15: the two side quests mcm and fiction.
+    { id: 'mcm', date: '2024', name: { en: 'Honorable Mention', zh: '荣誉奖' }, text: { en: 'MCM 2024 (Mathematical Contest in Modeling), three-person team', zh: '2024 年美国大学生数学建模竞赛（MCM），三人团队' } },
+    { id: 'fiction', date: '2022-08', name: { en: 'In print', zh: '见报' }, text: { en: 'Short story “Goodbye, Partner” published in China Youth Writers’ Newspaper', zh: '短篇小说《再见，伙伴》发表于《中国青年作家报》' } }
   ],
   exportCard: { en: 'Export character card (PDF)', zh: '导出角色卡（PDF）' },
   invite: { en: 'Invite to group', zh: '组队邀请' },

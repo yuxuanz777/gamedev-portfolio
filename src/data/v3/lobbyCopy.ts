@@ -27,7 +27,7 @@ export const lc = {
   boardName: { en: 'Side-quest board', zh: '支线任务板' },
   boardSub: { en: 'Research, mini games', zh: '论文、小游戏' },
   boardWorld: { en: 'Side quests', zh: '支线' },
-  boardText: { en: 'Smaller projects off the main road: a research paper and a handful of classic games.', zh: '主线之外的小项目：一篇论文和几个经典小游戏。' },
+  boardText: { en: 'Off the main road: a research paper, a math modeling award, a published short story and a handful of classic games.', zh: '主线之外：一篇论文、一个数学建模奖、一篇发表的小说，和几个经典小游戏。' },
   coopName: { en: 'Team projects · USC Games', zh: '团队项目 · USC Games' },
   /** Short names for the map, where the two side stops sit close together. */
   coopShort: { en: 'Co-op raid', zh: '组队副本' },

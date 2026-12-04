@@ -15,13 +15,16 @@ export type QuestBlock =
 
 export interface SideQuest {
   id: string
-  /** The old site's project id. */
-  oldId: string
+  /** The old site's project id (none for quests added after the move). */
+  oldId?: string
   name: Localized
   date: Localized
   tags: string[]
-  /** The photo pinned above the note on the board. */
-  pin: { src: string; alt: Localized }
+  /**
+   * The photo pinned above the note on the board. P15: a quest with no usable picture leaves `src` out and names a
+   * pixel icon instead, drawn on the note's colour (V3Extras.vue).
+   */
+  pin: { src?: string; icon?: 'medal' | 'story'; alt: Localized }
   /** One line on the note. */
   blurb: Localized
   colour: string
@@ -81,6 +84,62 @@ export const sideQuests: SideQuest[] = [
     ]
   },
   {
+    // P15 §1: from the certificate (MCM Award.pdf). Teammates, advisor, problem and control number stay off the site.
+    id: 'mcm',
+    name: { en: 'Mathematical Contest in Modeling · Honorable Mention', zh: '美国大学生数学建模竞赛 · 荣誉奖（Honorable Mention）' },
+    date: { en: '2024', zh: '2024' },
+    tags: ['Modeling', 'Math', 'Team'],
+    pin: { icon: 'medal', alt: { en: 'MCM Honorable Mention, 2024', zh: '2024 年 MCM 荣誉奖' } },
+    blurb: { en: 'A three-person team built the model, solved it and wrote the paper in 96 hours.', zh: '三人团队在 96 小时内完成建模、求解和论文。' },
+    colour: '#c08a2e',
+    blocks: [
+      {
+        kind: 'text',
+        lead: { en: 'MCM (Mathematical Contest in Modeling)', zh: '美国大学生数学建模竞赛（MCM）' },
+        text: {
+          en: 'is a four-day contest in which each team submits a paper. Our three-person team from Huazhong University of Science and Technology built the model, solved it and wrote the paper within the 96 hours.',
+          zh: '赛期 4 天，每支队伍提交一篇论文。我们是华中科技大学的三人团队，在 96 小时内完成了建模、求解和论文。'
+        }
+      },
+      {
+        kind: 'notice',
+        text: { en: 'Result: Honorable Mention, MCM 2024.', zh: '成绩：2024 年 MCM 荣誉奖（Honorable Mention）。' }
+      }
+    ]
+  },
+  {
+    // P15 §1: only the official page is linked; no scan of the page and no quotes from the story (the paper holds the rights).
+    id: 'fiction',
+    name: { en: 'Short story “Goodbye, Partner”', zh: '短篇小说《再见，伙伴》' },
+    date: { en: '2022', zh: '2022' },
+    tags: ['Writing', 'Fiction'],
+    pin: { icon: 'story', alt: { en: 'Short story “Goodbye, Partner”', zh: '短篇小说《再见，伙伴》' } },
+    blurb: { en: 'A bicycle tells, in the first person, how it kept a boy company as he grew up, was stolen, and was found again. China Youth Writers’ Newspaper, 2022.', zh: '一辆自行车以第一人称讲述它陪伴一个男孩长大、被偷后又被找回的故事。发表于《中国青年作家报》，2022 年。' },
+    colour: '#3f6f9e',
+    blocks: [
+      {
+        kind: 'text',
+        lead: { en: '“Goodbye, Partner” (《再见，伙伴》)', zh: '《再见，伙伴》' },
+        text: {
+          en: 'is a short story published in China Youth Writers’ Newspaper on 23 August 2022, page 8, in the “New Youth · Post-00s Literature” section, under my name, Zhang Yuxuan (Huazhong University of Science and Technology).',
+          zh: '是一篇短篇小说，发表于《中国青年作家报》2022 年 8 月 23 日第 08 版“新青年 · 00 后文学”，署名张宇瑄（华中科技大学）。'
+        }
+      },
+      {
+        kind: 'text',
+        text: {
+          en: 'A bicycle tells, in the first person, how it kept a boy company as he grew up, was stolen, and was found again.',
+          zh: '一辆自行车以第一人称讲述它陪伴一个男孩长大、被偷后又被找回的故事。'
+        }
+      },
+      {
+        kind: 'notice',
+        text: { en: 'The story is in Chinese.', zh: '' },
+        links: [{ label: { en: 'Read the original on the newspaper’s site', zh: '阅读原文' }, url: 'https://qnzj.cyol.com/html/2022-08/23/nw.D110000qnzjb_20220823_1-08.htm' }]
+      }
+    ]
+  },
+  {
     id: 'minigames',
     oldId: 'mini-games',
     name: { en: 'Mini Games Collection', zh: '迷你游戏合集' },
@@ -118,7 +177,7 @@ export const questOf = (id: string) => sideQuests.find((q) => q.id === id)
 
 export const sq = {
   board: { en: 'Side-quest board', zh: '支线任务板' },
-  boardLead: { en: 'Smaller projects off the main road: a research paper and a handful of classic games.', zh: '主线之外的小项目：一篇论文和几个经典小游戏。' },
+  boardLead: { en: 'Off the main road: a research paper, a math modeling award, a published short story and a handful of classic games.', zh: '主线之外：一篇论文、一个数学建模奖、一篇发表的小说，和几个经典小游戏。' },
   open: { en: 'Open the quest', zh: '打开任务' },
   back: { en: 'Back to the board', zh: '回任务板' },
   play: { en: 'Play the video', zh: '播放视频' },

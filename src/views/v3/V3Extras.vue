@@ -15,9 +15,22 @@
         <template v-if="quest">
           <p class="ex-meta">{{ L(quest.date, locale) }} · {{ quest.tags.join(' / ') }}</p>
           <h1 ref="titleEl" tabindex="-1">{{ L(quest.name, locale) }}</h1>
-          <figure class="ex-photo ex-photo--hero" :style="{ '--tilt': '-1.2deg' }">
+          <figure class="ex-photo ex-photo--hero" :class="{ 'is-icon': !quest.pin.src }" :style="{ '--tilt': '-1.2deg' }">
             <span class="ex-tape" aria-hidden="true"></span>
-            <img :src="quest.pin.src" :alt="L(quest.pin.alt, locale)" />
+            <img v-if="quest.pin.src" :src="quest.pin.src" :alt="L(quest.pin.alt, locale)" />
+            <span v-else class="ex-ph" :style="{ '--ph': quest.colour }" role="img" :aria-label="L(quest.pin.alt, locale)">
+                <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                  <template v-if="quest.pin.icon === 'medal'">
+                    <path d="M4 1h3v6H4z" fill="#c8452f" /><path d="M9 1h3v6H9z" fill="#2f5fa8" />
+                    <path d="M5 7h6v1h1v5h-1v1H5v-1H4V8h1z" fill="#7a5418" /><path d="M5 8h6v5H5z" fill="#f4cb52" />
+                    <path d="M7 9h2v1h1v1H9v1H7v-1H6v-1h1z" fill="#b8862a" /><path d="M5 8h2v1H5z" fill="#fff1b8" />
+                  </template>
+                  <template v-else>
+                    <path d="M3 1h8l3 3v11H3z" fill="#4a3a22" /><path d="M4 2h6v3h3v9H4z" fill="#f6f1e4" /><path d="M11 2l2 2h-2z" fill="#c9bd9c" />
+                    <path d="M5 6h7v1H5zM5 8h7v1H5zM5 10h7v1H5zM5 12h4v1H5z" fill="#6b5233" />
+                  </template>
+                </svg>
+              </span>
           </figure>
           <template v-for="(b, i) in quest.blocks" :key="i">
             <p v-if="b.kind === 'text'" class="ex-p"><strong v-if="b.lead">{{ L(b.lead, locale) }}</strong>{{ locale === 'en' && b.lead ? ' ' : '' }}{{ L(b.text, locale) }}</p>
@@ -71,11 +84,24 @@
 
         <!-- Side quests: a photo pinned above each note; the note opens the quest. -->
         <ul v-if="kind === 'side'" class="ex-board">
-          <li v-for="(q, i) in sideQuests" :key="q.id" class="ex-pinned" :style="{ '--tilt': ['-1.5deg', '1deg', '-0.6deg'][i % 3] }">
+          <li v-for="(q, i) in sideQuests" :key="q.id" class="ex-pinned" :style="{ '--tilt': ['-1.5deg', '1deg', '-0.6deg', '1.3deg'][i % 4] }">
             <router-link class="ex-note-link" :to="`/side-quests/${q.id}`" :aria-label="`${L(q.name, locale)} · ${L(sq.open, locale)}`">
               <figure class="ex-photo">
                 <span class="ex-pin" aria-hidden="true"></span>
-                <img :src="q.pin.src" :alt="L(q.pin.alt, locale)" loading="lazy" />
+                <img v-if="q.pin.src" :src="q.pin.src" :alt="L(q.pin.alt, locale)" loading="lazy" />
+                <span v-else class="ex-ph" :style="{ '--ph': q.colour }" role="img" :aria-label="L(q.pin.alt, locale)">
+                  <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                    <template v-if="q.pin.icon === 'medal'">
+                      <path d="M4 1h3v6H4z" fill="#c8452f" /><path d="M9 1h3v6H9z" fill="#2f5fa8" />
+                      <path d="M5 7h6v1h1v5h-1v1H5v-1H4V8h1z" fill="#7a5418" /><path d="M5 8h6v5H5z" fill="#f4cb52" />
+                      <path d="M7 9h2v1h1v1H9v1H7v-1H6v-1h1z" fill="#b8862a" /><path d="M5 8h2v1H5z" fill="#fff1b8" />
+                    </template>
+                    <template v-else>
+                      <path d="M3 1h8l3 3v11H3z" fill="#4a3a22" /><path d="M4 2h6v3h3v9H4z" fill="#f6f1e4" /><path d="M11 2l2 2h-2z" fill="#c9bd9c" />
+                      <path d="M5 6h7v1H5zM5 8h7v1H5zM5 10h7v1H5zM5 12h4v1H5z" fill="#6b5233" />
+                    </template>
+                  </svg>
+                </span>
               </figure>
               <div class="ex-note">
                 <h2>{{ L(q.name, locale) }}</h2>
@@ -195,12 +221,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ex-meta { color: var(--haze); font-size: 0.85rem; }
 
 /* The board: photos pinned above paper notes on brown wood. */
-.ex-board { margin: 32px 0 0; padding: 34px 24px 28px; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; background: repeating-linear-gradient(0deg, #5a3d22 0 22px, #4f351d 22px 24px); box-shadow: inset 0 0 0 6px #3d2914, inset 0 0 0 9px #8a5a2b, 6px 6px 0 rgba(0, 0, 0, 0.35); }
+.ex-board { margin: 32px 0 0; padding: 34px 24px 28px; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 22px; background: repeating-linear-gradient(0deg, #5a3d22 0 22px, #4f351d 22px 24px); box-shadow: inset 0 0 0 6px #3d2914, inset 0 0 0 9px #8a5a2b, 6px 6px 0 rgba(0, 0, 0, 0.35); }
 .ex-pinned { transform: rotate(var(--tilt)); transition: transform 160ms steps(3, end); }
 .ex-pinned:hover, .ex-pinned:focus-within { transform: rotate(0) translateY(-3px); }
 .ex-note-link { display: grid; color: inherit; text-decoration: none; }
 .ex-photo { position: relative; margin: 0; padding: 8px 8px 10px; background: #f6f1e4; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.4); }
 .ex-photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #222; }
+/* P15: a note with no photo shows a pixel icon on its own colour instead. */
+.ex-ph { width: 100%; aspect-ratio: 16 / 10; display: grid; place-items: center; background: repeating-linear-gradient(135deg, var(--ph) 0 10px, color-mix(in srgb, var(--ph) 86%, #000) 10px 20px); }
+.ex-ph svg { width: 34%; height: auto; image-rendering: pixelated; filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.35)); }
 .ex-pin { position: absolute; left: 50%; top: -7px; z-index: 1; width: 14px; height: 14px; transform: translateX(-50%); background: #c8452f; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.3), 2px 2px 0 rgba(0, 0, 0, 0.3); }
 .ex-note { position: relative; margin: -4px 10px 0; padding: 14px 14px 12px; display: grid; gap: 6px; color: #2b1d0e; background: #e9dcb8; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); }
 .ex-note h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
@@ -212,6 +241,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ex-quest { max-width: 46rem; margin: 0 auto; display: grid; gap: 18px; }
 .ex-quest .ex-meta { order: -1; }
 .ex-photo--hero { justify-self: start; width: min(560px, 100%); transform: rotate(var(--tilt)); }
+.ex-photo--hero.is-icon { width: min(340px, 100%); }
 .ex-tape { position: absolute; left: 50%; top: -10px; width: 90px; height: 20px; transform: translateX(-50%) rotate(2deg); background: rgba(233, 220, 184, 0.75); }
 .ex-p { line-height: 1.75; font-size: 1.02rem; }
 .ex-p strong { color: var(--cursor); }
@@ -243,6 +273,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ex-raid dd { margin: 0; }
 .ex-sealed { padding: 8px 12px; color: var(--haze); border: 1px dashed #5b3fa8; }
 
+@media (max-width: 1280px) {
+  .ex-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 860px) {
   .ex-board { grid-template-columns: minmax(0, 1fr); padding: 26px 16px 20px; }
   .ex-raids { grid-template-columns: minmax(0, 1fr); }
